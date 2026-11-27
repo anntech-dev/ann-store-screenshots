@@ -1,5 +1,5 @@
 ---
-status: req:drafting
+status: req:approved
 ---
 
 # Saving screenshots
@@ -7,11 +7,11 @@ status: req:drafting
 | Field | Value |
 |---|---|
 | **Module** | `DRIV` |
-| **Status** | `req:drafting` |
+| **Status** | `req:approved` |
 | **REQ range** | REQ-DRIV-00010 → REQ-DRIV-00050 |
 | **Last updated** | 2026-11-28 |
 | **Addressed by** | [Plan 001](../03-planning/features/001-first-release.md) |
-| **GitHub issue** | — |
+| **GitHub issue** | [DEF-001](https://github.com/anntech-dev/ann-flavor-test/issues/1) |
 
 ## Why
 

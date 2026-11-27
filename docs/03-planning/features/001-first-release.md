@@ -1,5 +1,5 @@
 ---
-status: plan:review
+status: plan:approved
 feature: First release - the test helpers, the screenshot driver and an example app
 ---
 
@@ -7,9 +7,9 @@ feature: First release - the test helpers, the screenshot driver and an example 
 
 | | |
 |---|---|
-| **Status** | `plan:review` |
+| **Status** | `plan:approved` |
 | **Requirements** | [CAPT](../../01-requirements/001-capture.md), [DRIV](../../01-requirements/002-driver.md), [CONT](../../01-requirements/003-plugin-contract.md) |
-| **GitHub Issue** | — (open one on approval) |
+| **GitHub Issue** | [DEF-001](https://github.com/anntech-dev/ann-flavor-test/issues/1) |
 | **Last updated** | 2026-11-28 |
 
 ## Plan basis
@@ -27,9 +27,11 @@ release.
 | REQ-DRIV-00010 → 00050 | Driver | unit tests with sample images, real run |
 | REQ-CONT-00010 → 00030 | Inputs and outputs | unit tests, real run |
 
-## Open questions (default shown)
+## Decisions (developer, 2026-11-28)
 
-| # | Question | Default |
+The developer approved the plan and the requirements with every default below.
+
+| # | Question | Decision |
 |---|---|---|
 | OQ1 | Public names | `annIntegrationTests`, `AnnTestContext`, `startApp`, `shot`, `pumpUntilFound`, `annIntegrationDriver` |
 | OQ2 | How long `shot` waits before capture | pump until settled with a 200 ms step; a single 200 ms frame when asked |
@@ -83,7 +85,7 @@ Only `test/version_test.dart` exists; it stays.
 
 ```
 STEP-00  Probe on an Android emulator and an iOS simulator: takeScreenshot under flutter test and under flutter drive, captured size compared with the screen size, alpha channel, lowest Flutter version. Record the results here ✅ Implemented
-STEP-01  Settle the open questions; requirements to req:review, then req:approved
+STEP-01  Settle the open questions; requirements to req:review, then req:approved ✅ Implemented
 STEP-02  Tests first (failing)
 STEP-03  Test side
 STEP-04  Driver

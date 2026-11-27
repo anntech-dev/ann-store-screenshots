@@ -1,5 +1,5 @@
 ---
-status: req:drafting
+status: req:approved
 ---
 
 # Starting the app and capturing
@@ -7,11 +7,11 @@ status: req:drafting
 | Field | Value |
 |---|---|
 | **Module** | `CAPT` |
-| **Status** | `req:drafting` |
+| **Status** | `req:approved` |
 | **REQ range** | REQ-CAPT-00010 → REQ-CAPT-00050 |
 | **Last updated** | 2026-11-28 |
 | **Addressed by** | [Plan 001](../03-planning/features/001-first-release.md) |
-| **GitHub issue** | — |
+| **GitHub issue** | [DEF-001](https://github.com/anntech-dev/ann-flavor-test/issues/1) |
 
 ## Why
 
@@ -55,8 +55,3 @@ A test run with `flutter test`, where no driver can save files, does not fail be
 
 A helper waits until a finder matches. When the time limit passes first, the test fails with a
 message naming the finder.
-
-## Open questions
-
-See the open questions of [plan 001](../03-planning/features/001-first-release.md): names (OQ1),
-the Android system UI mode (OQ5) and the debug banner (OQ6).
