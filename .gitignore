@@ -1,0 +1,20 @@
+# Dart and Flutter
+.dart_tool/
+build/
+pubspec.lock
+.flutter-plugins
+.flutter-plugins-dependencies
+
+# Screenshots produced by runs
+screenshots/
+
+# Editors and system
+.idea/
+*.iml
+.DS_Store
+
+# Local and secret files
+.env
+*.local.*
+.claude/settings.local.json
+__pycache__/

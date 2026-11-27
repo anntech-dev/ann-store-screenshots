@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# Install once with:  make setup
+
+set -euo pipefail
+
+make format-check analyze test
+make sync-docs-status
+
+git add \
+  docs/01-requirements/README.md \
+  docs/02-decisions/README.md \
+  docs/03-planning/README.md

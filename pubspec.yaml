@@ -1,0 +1,22 @@
+name: ann_flavor_test
+description: Integration test and store screenshot helpers for Flutter apps, for use with flutter drive.
+version: 0.1.0-dev
+publish_to: none
+repository: https://github.com/anntech-dev/ann-flavor-test
+issue_tracker: https://github.com/anntech-dev/ann-flavor-test/issues
+
+environment:
+  sdk: ^3.8.1
+  flutter: ">=3.32.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_test:
+    sdk: flutter
+  integration_test:
+    sdk: flutter
+  image: ^4.5.0
+
+dev_dependencies:
+  flutter_lints: ^6.0.0

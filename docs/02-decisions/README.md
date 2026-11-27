@@ -1,0 +1,20 @@
+# Decisions
+
+## Status meanings
+
+| Status | Meaning |
+|---|---|
+| `adr:proposed` | Under discussion, not yet agreed |
+| `adr:accepted` | Agreed and in effect |
+| `adr:deprecated` | No longer applies and is not replaced |
+| `adr:superseded` | Replaced by a newer decision, which the file names |
+
+Number decisions in sequence. Never rewrite or delete one; supersede it.
+
+## Records
+
+<!-- index:start -->
+| Document | Status |
+|---|---|
+| [ADR-001: An independent public repository](001-independent-repository.md) | `adr:accepted` |
+<!-- index:end -->
