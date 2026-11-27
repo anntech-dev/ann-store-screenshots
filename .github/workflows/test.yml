@@ -17,4 +17,4 @@ jobs:
         with:
           channel: stable
       - run: flutter pub get
-      - run: make check
+      - run: make check publish-check

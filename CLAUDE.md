@@ -90,6 +90,11 @@ Format only the files you changed.
 `pubspec.yaml` holds the version. Each release updates `CHANGELOG.md` and the install snippet in
 `README.md`, and is tagged `vX.Y.Z`.
 
+Publishing to pub.dev is manual and done only by the developer, as
+[docs/releasing.md](docs/releasing.md) describes. Never run `make publish`, or `flutter pub publish`
+or `dart pub publish` without `--dry-run`, and never push a release tag. Do not add a workflow that
+publishes.
+
 ## Style
 
 - Comment only on non-obvious reasons, never on what the code does.

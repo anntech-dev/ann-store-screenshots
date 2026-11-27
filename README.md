@@ -3,7 +3,7 @@
 Integration test and store screenshot helpers for Flutter apps.
 
 > **Status: in development.** The package has no functionality yet. See the
-> [first release plan](docs/03-planning/features/001-first-release.md).
+> [first release plan](https://github.com/anntech-dev/ann-flavor-test/blob/main/docs/03-planning/features/001-first-release.md).
 
 ## Planned usage
 
@@ -52,7 +52,7 @@ make setup
 make check
 ```
 
-Documentation: [docs/](docs/README.md).
+Documentation: [docs/](https://github.com/anntech-dev/ann-flavor-test/tree/main/docs).
 
 ## License
 

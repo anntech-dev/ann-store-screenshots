@@ -1,0 +1,15 @@
+# This file replaces .gitignore for publishing, so its entries are repeated here.
+.dart_tool/
+build/
+pubspec.lock
+screenshots/
+*.iml
+.env
+*.local.*
+__pycache__/
+
+# Development files that are not part of the package
+CLAUDE.md
+Makefile
+docs/
+tools/

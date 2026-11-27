@@ -7,6 +7,8 @@
 | [`03-planning/`](03-planning/README.md) | Implementation plans |
 | [`04-userguide/`](04-userguide/overview.md) | Documentation for users of the package |
 
+To publish a version, follow [releasing.md](releasing.md).
+
 Work moves from requirements to a plan, then implementation with tests, a pull request and a merge.
 Every move needs the developer's explicit approval. Decisions can be recorded at any stage.
 
