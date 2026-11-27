@@ -31,15 +31,20 @@ the operations below.
 ## REQ-CAPT-00020: Starting the app
 
 `startApp` runs the app's own start function, restores `FlutterError.onError` to its value from
-before the start, waits for the app to settle and prepares screenshot capture. On Android this
-converts the Flutter surface to an image.
+before the start, waits for the app to settle and prepares screenshot capture:
+
+- the debug banner is hidden;
+- on Android the Flutter surface is converted to an image, and the app covers the whole screen, so a
+  capture has the screen's size. A parameter keeps the app's system UI mode instead.
 
 ## REQ-CAPT-00030: Taking a screenshot
 
-`shot(name)` waits briefly for the screen to settle, then captures it under `name`. A name is
-captured once per test; later calls with it do nothing. A name with characters other than letters,
-digits, `_` and `-` fails the test. A caller can ask for a single frame instead of settling, for a
-screen that never stops animating.
+`shot(name)` waits briefly for the screen to settle, then captures it under `name`. It always renders
+at least one new frame first, even when the screen has not changed. A capture that does not complete
+within 30 seconds fails the test with a message naming the screenshot. A name is captured once per
+test; later calls with it do nothing. A name with characters other than letters, digits, `_` and `-`
+fails the test. A caller can ask for a single frame instead of settling, for a screen that never
+stops animating.
 
 ## REQ-CAPT-00040: Runs without the driver
 
@@ -53,6 +58,5 @@ message naming the finder.
 
 ## Open questions
 
-1. Does `takeScreenshot` fail under `flutter test` on Android or iOS? Plan 001 checks this before
-   REQ-CAPT-00040 is approved.
-2. Are the names `annIntegrationTests`, `AnnTestContext`, `startApp` and `shot` accepted?
+See the open questions of [plan 001](../03-planning/features/001-first-release.md): names (OQ1),
+the Android system UI mode (OQ5) and the debug banner (OQ6).

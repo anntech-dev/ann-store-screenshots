@@ -15,8 +15,8 @@ status: req:drafting
 
 ## Why
 
-App stores reject screenshots with transparency, and a screenshot that was silently not saved is
-only noticed at upload time.
+App stores reject screenshots with transparency, iOS captures have 16 bits per channel, and a
+screenshot that was silently not saved is only noticed at upload time.
 
 ## REQ-DRIV-00010: Driver entry point
 
@@ -30,8 +30,9 @@ when it is not set. The folder is created when missing.
 
 ## REQ-DRIV-00030: Image format
 
-Each screenshot is written as `<name>.png`, a 24-bit PNG without an alpha channel, with the captured
-width and height.
+Each screenshot is written as `<name>.png`, a 24-bit PNG (8 bits per channel) without an alpha
+channel, with the captured width and height. An embedded color profile is kept and colors are not
+converted.
 
 ## REQ-DRIV-00040: Failures
 
