@@ -1,5 +1,5 @@
 ---
-status: plan:approved
+status: plan:active
 feature: First release - the test helpers, the screenshot driver and an example app
 ---
 
@@ -7,7 +7,7 @@ feature: First release - the test helpers, the screenshot driver and an example 
 
 | | |
 |---|---|
-| **Status** | `plan:approved` |
+| **Status** | `plan:active` |
 | **Requirements** | [CAPT](../../01-requirements/001-capture.md), [DRIV](../../01-requirements/002-driver.md), [CONT](../../01-requirements/003-plugin-contract.md) |
 | **GitHub Issue** | [DEF-001](https://github.com/anntech-dev/ann-flavor-test/issues/1) |
 | **Last updated** | 2026-11-28 |
@@ -86,9 +86,9 @@ Only `test/version_test.dart` exists; it stays.
 ```
 STEP-00  Probe on an Android emulator and an iOS simulator: takeScreenshot under flutter test and under flutter drive, captured size compared with the screen size, alpha channel, lowest Flutter version. Record the results here ✅ Implemented
 STEP-01  Settle the open questions; requirements to req:review, then req:approved ✅ Implemented
-STEP-02  Tests first (failing)
-STEP-03  Test side
-STEP-04  Driver
+STEP-02  Tests first (failing) ✅ Implemented
+STEP-03  Test side ✅ Implemented
+STEP-04  Driver ✅ Implemented
 STEP-05  Example app coverage: create the app and its screenshot test; run it with flutter drive and flutter test on both platforms
 STEP-06  Gap check against the requirements
 STEP-07  User guide review: installation, usage, API, README

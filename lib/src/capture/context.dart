@@ -1,0 +1,85 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+/// What capturing needs from the device. Tests replace it.
+abstract interface class ScreenCapture {
+  Future<void> prepare();
+
+  Future<void> take(String name);
+}
+
+/// What a test function gets: the tester, the flavor and the screenshot calls.
+class AnnTestContext {
+  AnnTestContext({
+    required this.tester,
+    required this.flavor,
+    required this.capture,
+  });
+
+  static final _validName = RegExp(r'^[A-Za-z0-9_-]+$');
+  static const _frame = Duration(milliseconds: 200);
+  static const _systemBarsAnimation = Duration(seconds: 1);
+  static const _captureLimit = Duration(seconds: 30);
+
+  final WidgetTester tester;
+  final String flavor;
+  final ScreenCapture capture;
+
+  final _taken = <String>{};
+
+  /// Starts the app and makes it ready for [shot].
+  ///
+  /// On Android the system bars are hidden so that a screenshot has the size of
+  /// the screen. Pass `fullScreen: false` to keep the app's system UI mode.
+  Future<void> startApp(
+    FutureOr<void> Function() start, {
+    bool fullScreen = true,
+  }) async {
+    final onError = FlutterError.onError;
+    WidgetsApp.debugAllowBannerOverride = false;
+    await start();
+    // Restored twice: an app may also replace the handler while it settles.
+    FlutterError.onError = onError;
+    await tester.pumpAndSettle(_frame);
+    FlutterError.onError = onError;
+
+    // After the start, which may set a system UI mode of its own.
+    if (fullScreen && defaultTargetPlatform == TargetPlatform.android) {
+      await SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
+      await tester.pump(_systemBarsAnimation);
+    }
+    await capture.prepare();
+    await tester.pumpAndSettle(_frame);
+  }
+
+  /// Takes the screenshot [name], once per test.
+  ///
+  /// Pass `settle: false` for a screen that never stops animating.
+  Future<void> shot(String name, {bool settle = true}) async {
+    if (!_validName.hasMatch(name)) {
+      fail(
+        '"$name" is not a screenshot name: use only letters, digits, _ and -',
+      );
+    }
+    if (!_taken.add(name)) return;
+
+    if (settle) await tester.pumpAndSettle(_frame);
+    // Android never completes a capture when no frame was drawn since the last.
+    tester.binding.scheduleFrame();
+    await tester.pump(_frame);
+
+    await capture
+        .take(name)
+        .timeout(
+          _captureLimit,
+          onTimeout: () => fail(
+            'Screenshot "$name" did not complete within '
+            '${_captureLimit.inSeconds} seconds',
+          ),
+        );
+  }
+}

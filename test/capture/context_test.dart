@@ -1,0 +1,268 @@
+import 'dart:async';
+
+import 'package:ann_flavor_test/src/capture/context.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+class _FakeCapture implements ScreenCapture {
+  final events = <String>[];
+  // Late, so that it belongs to the test's fake zone and not to that of setUp.
+  late final started = Completer<void>();
+  bool hang = false;
+  void Function()? onTake;
+
+  @override
+  Future<void> prepare() async => events.add('prepare');
+
+  @override
+  Future<void> take(String name) {
+    events.add('take $name');
+    onTake?.call();
+    if (!started.isCompleted) started.complete();
+    return hang ? Completer<void>().future : Future<void>.value();
+  }
+}
+
+class _Animation extends StatefulWidget {
+  const _Animation({required this.endless, this.onDone});
+
+  final bool endless;
+  final VoidCallback? onDone;
+
+  @override
+  State<_Animation> createState() => _AnimationState();
+}
+
+class _AnimationState extends State<_Animation>
+    with SingleTickerProviderStateMixin {
+  late final controller = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 700),
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.endless) {
+      controller.repeat();
+    } else {
+      controller.forward().whenComplete(() => widget.onDone?.call());
+    }
+  }
+
+  @override
+  void dispose() {
+    controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(
+    animation: controller,
+    builder: (_, _) => SizedBox(width: controller.value, height: 1),
+  );
+}
+
+void main() {
+  late _FakeCapture capture;
+  late List<Object?> systemUiModes;
+
+  void handlePlatformCalls(Future<Object?> Function(MethodCall)? handler) =>
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(SystemChannels.platform, handler);
+
+  // Without a handler a platform call never returns in a widget test.
+  setUp(() {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    capture = _FakeCapture();
+    systemUiModes = [];
+    handlePlatformCalls((call) async {
+      if (call.method == 'SystemChrome.setEnabledSystemUIMode') {
+        systemUiModes.add(call.arguments);
+      }
+      return null;
+    });
+  });
+
+  tearDown(() => handlePlatformCalls(null));
+
+  AnnTestContext contextFor(WidgetTester tester) =>
+      AnnTestContext(tester: tester, flavor: 'free', capture: capture);
+
+  group('REQ-CAPT-00020: starting the app', () {
+    testWidgets('runs the start function, then prepares capture', (
+      tester,
+    ) async {
+      await contextFor(tester).startApp(() => capture.events.add('start'));
+
+      expect(capture.events, ['start', 'prepare']);
+    });
+
+    // The handler is put back before expecting: a replaced one would swallow the
+    // failure and leave the test hanging.
+    testWidgets('restores FlutterError.onError', (tester) async {
+      final before = FlutterError.onError;
+
+      await contextFor(tester).startApp(() {
+        FlutterError.onError = (_) {};
+      });
+      final after = FlutterError.onError;
+      FlutterError.onError = before;
+
+      expect(after, same(before));
+    });
+
+    testWidgets('restores a handler replaced while the app settles', (
+      tester,
+    ) async {
+      final before = FlutterError.onError;
+
+      await contextFor(tester).startApp(
+        () => tester.pumpWidget(
+          _Animation(
+            endless: false,
+            onDone: () => FlutterError.onError = (_) {},
+          ),
+        ),
+      );
+      final after = FlutterError.onError;
+      FlutterError.onError = before;
+
+      expect(after, same(before));
+    });
+
+    testWidgets('waits for the app to settle', (tester) async {
+      var done = false;
+
+      await contextFor(tester).startApp(
+        () => tester.pumpWidget(
+          _Animation(endless: false, onDone: () => done = true),
+        ),
+      );
+
+      expect(done, isTrue);
+    });
+
+    testWidgets('hides the debug banner', (tester) async {
+      try {
+        await contextFor(tester).startApp(() {});
+
+        expect(WidgetsApp.debugAllowBannerOverride, isFalse);
+      } finally {
+        WidgetsApp.debugAllowBannerOverride = true;
+      }
+    });
+
+    testWidgets('on Android covers the whole screen', (tester) async {
+      await contextFor(tester).startApp(() {});
+
+      expect(systemUiModes, ['SystemUiMode.immersiveSticky']);
+    }, variant: TargetPlatformVariant.only(TargetPlatform.android));
+
+    testWidgets('keeps the system UI mode when asked to', (tester) async {
+      await contextFor(tester).startApp(() {}, fullScreen: false);
+
+      expect(systemUiModes, isEmpty);
+    }, variant: TargetPlatformVariant.only(TargetPlatform.android));
+
+    testWidgets('leaves the system UI mode alone on iOS', (tester) async {
+      await contextFor(tester).startApp(() {});
+
+      expect(systemUiModes, isEmpty);
+    }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
+  });
+
+  group('REQ-CAPT-00030: taking a screenshot', () {
+    testWidgets('captures under the name', (tester) async {
+      await contextFor(tester).shot('01_home-screen');
+
+      expect(capture.events, ['take 01_home-screen']);
+    });
+
+    testWidgets('renders a new frame first, also on an unchanged screen', (
+      tester,
+    ) async {
+      await tester.pumpWidget(const SizedBox());
+      await tester.pumpAndSettle();
+      var rendered = false;
+      var renderedBeforeTake = false;
+      tester.binding.addPostFrameCallback((_) => rendered = true);
+      capture.onTake = () => renderedBeforeTake = rendered;
+
+      await contextFor(tester).shot('home');
+
+      expect(renderedBeforeTake, isTrue);
+    });
+
+    testWidgets('waits for the screen to settle', (tester) async {
+      var done = false;
+      var doneBeforeTake = false;
+      await tester.pumpWidget(
+        _Animation(endless: false, onDone: () => done = true),
+      );
+      capture.onTake = () => doneBeforeTake = done;
+
+      await contextFor(tester).shot('home');
+
+      expect(doneBeforeTake, isTrue);
+    });
+
+    testWidgets('can capture a screen that never stops animating', (
+      tester,
+    ) async {
+      await tester.pumpWidget(const _Animation(endless: true));
+
+      await contextFor(tester).shot('home', settle: false);
+
+      expect(capture.events, ['take home']);
+    });
+
+    testWidgets('captures a name once per test', (tester) async {
+      final ann = contextFor(tester);
+
+      await ann.shot('home');
+      await ann.shot('home');
+      await ann.shot('list');
+
+      expect(capture.events, ['take home', 'take list']);
+    });
+
+    for (final name in ['', 'two words', 'a/b', '../up', 'home.png']) {
+      testWidgets('rejects the name "$name"', (tester) async {
+        await expectLater(
+          contextFor(tester).shot(name),
+          throwsA(isA<TestFailure>()),
+        );
+
+        expect(capture.events, isEmpty);
+      });
+    }
+
+    testWidgets('fails after 30 seconds, naming a capture that hangs', (
+      tester,
+    ) async {
+      capture.hang = true;
+      Object? failure;
+
+      final result = contextFor(tester).shot('slow_screen').catchError((
+        Object error,
+      ) {
+        failure = error;
+      });
+      await Future.any<void>([capture.started.future, result]);
+      await tester.pump(const Duration(seconds: 29));
+      expect(failure, isNull);
+      await tester.pump(const Duration(seconds: 2));
+
+      expect(
+        failure,
+        isA<TestFailure>().having(
+          (failure) => failure.message,
+          'message',
+          contains('slow_screen'),
+        ),
+      );
+    });
+  });
+}
