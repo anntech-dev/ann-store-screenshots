@@ -24,10 +24,13 @@ runs the release checks, publishes with the sign-in stored in the repository sec
 Because the workflow creates the tag, creating `v*` tags is no longer limited to administrators.
 Moving and deleting them still is.
 
+Repository administrators can merge a pull request without a code owner's approval. The passing check,
+the pull request itself and the protection against force pushes and deletion apply to them too.
+
 ## Consequences
 
 - Merging a version change releases it, and a release cannot be deleted. The pull request review is
-  the only approval.
+  the only approval, and an administrator can skip it, so one person can release alone.
 - The secret can publish every package its owner can. Anyone with write access can use it in a
   workflow on any branch, without a review. Pull requests from forks cannot read it.
 - The sign-in can expire or be revoked, and then has to be renewed.

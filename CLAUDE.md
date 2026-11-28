@@ -69,7 +69,8 @@ Bug fixes and small configuration changes need no plan.
 ## Branches and commits
 
 - Never push to `main`. Every change, documentation included, goes on a branch and merges through a
-  pull request that a code owner approves.
+  pull request that a code owner approves. Administrators can merge without that approval: do so only
+  when the developer asks for it for that pull request.
 - Name a branch `plan/NNN-short-title` for planned work, and otherwise `fix/`, `docs/` or `chore/`
   followed by a short title.
 - Commit, push or open a pull request only when the developer asks.

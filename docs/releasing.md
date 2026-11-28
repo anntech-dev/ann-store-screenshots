@@ -17,7 +17,8 @@ A published version cannot be deleted. It can only be retracted, within seven da
    make release-check
    ```
 
-5. Open a pull request. Approving it approves the release.
+5. Open a pull request. Approving it approves the release. An administrator can merge it without
+   approval, once its check passes.
 6. Merge it. In the repository's **Actions** tab, the **Publish** run checks the version, publishes it
    and tags the commit `vX.Y.Z`.
 7. Check the package page on pub.dev. A new version can take some minutes to appear.
