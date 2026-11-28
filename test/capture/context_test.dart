@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:ann_flavor_test/src/capture/context.dart';
+import 'package:ann_store_screenshots/src/capture/context.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';

@@ -1,3 +1,3 @@
-import 'package:ann_flavor_test/driver.dart';
+import 'package:ann_store_screenshots/driver.dart';
 
 Future<void> main() => annIntegrationDriver();

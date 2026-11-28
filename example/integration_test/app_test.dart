@@ -1,5 +1,5 @@
-import 'package:ann_flavor_test/ann_flavor_test.dart';
-import 'package:ann_flavor_test_example/main.dart' as app;
+import 'package:ann_store_screenshots/ann_store_screenshots.dart';
+import 'package:ann_store_screenshots_example/main.dart' as app;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 

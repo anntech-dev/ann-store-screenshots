@@ -1,8 +1,8 @@
 # Example app
 
-A small app whose integration test takes three screenshots with `ann_flavor_test`. Run these from
-this folder with an Android emulator or an iOS simulator already started; `flutter devices` lists
-their IDs.
+A small app whose integration test takes three screenshots with `ann_store_screenshots`. Run these
+from this folder with an Android emulator or an iOS simulator already started; `flutter devices`
+lists their IDs.
 
 Save the screenshots to `screenshots/`:
 

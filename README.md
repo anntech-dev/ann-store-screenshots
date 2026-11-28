@@ -1,4 +1,4 @@
-# ann_flavor_test
+# ann_store_screenshots
 
 Integration test and store screenshot helpers for Flutter apps, on Android and iOS.
 
@@ -11,7 +11,7 @@ Integration test and store screenshot helpers for Flutter apps, on Android and i
 
 ```yaml
 dev_dependencies:
-  ann_flavor_test: ^0.1.0
+  ann_store_screenshots: ^0.1.0
   flutter_test:
     sdk: flutter
 ```
@@ -21,7 +21,7 @@ dev_dependencies:
 The driver, `test_driver/integration_test_driver.dart`:
 
 ```dart
-import 'package:ann_flavor_test/driver.dart';
+import 'package:ann_store_screenshots/driver.dart';
 
 Future<void> main() => annIntegrationDriver();
 ```
@@ -29,7 +29,7 @@ Future<void> main() => annIntegrationDriver();
 The test, `integration_test/app_test.dart`, where `your_app` is the app's package name:
 
 ```dart
-import 'package:ann_flavor_test/ann_flavor_test.dart';
+import 'package:ann_store_screenshots/ann_store_screenshots.dart';
 import 'package:your_app/main.dart' as app;
 
 void main() => annIntegrationTests({'free': storeScreenshots});
@@ -52,9 +52,9 @@ Run the same test without saving them:
 flutter test integration_test/app_test.dart --dart-define=flavor=free -d DEVICE_ID
 ```
 
-The [user guide](https://github.com/anntech-dev/ann-flavor-test/blob/main/docs/04-userguide/overview.md)
+The [user guide](https://github.com/anntech-dev/ann-store-screenshots/blob/main/docs/04-userguide/overview.md)
 covers the folder setting, waiting for screens, animations, Android system bars and common problems.
-The [example app](https://github.com/anntech-dev/ann-flavor-test/tree/main/example) is a complete
+The [example app](https://github.com/anntech-dev/ann-store-screenshots/tree/main/example) is a complete
 project.
 
 ## Development
@@ -67,7 +67,7 @@ make setup
 make check
 ```
 
-Documentation: [docs/](https://github.com/anntech-dev/ann-flavor-test/tree/main/docs).
+Documentation: [docs/](https://github.com/anntech-dev/ann-store-screenshots/tree/main/docs).
 
 ## License
 

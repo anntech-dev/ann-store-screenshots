@@ -1,5 +1,5 @@
-import 'package:ann_flavor_test/src/capture/context.dart';
-import 'package:ann_flavor_test/src/capture/entry.dart';
+import 'package:ann_store_screenshots/src/capture/context.dart';
+import 'package:ann_store_screenshots/src/capture/entry.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 Future<void> _first(AnnTestContext ann) async {}

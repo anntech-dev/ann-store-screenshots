@@ -1,7 +1,7 @@
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:ann_flavor_test/src/driver/screenshot_saver.dart';
+import 'package:ann_store_screenshots/src/driver/screenshot_saver.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
 
@@ -41,7 +41,7 @@ void main() {
   late Directory output;
 
   setUp(() {
-    root = Directory.systemTemp.createTempSync('ann_flavor_test');
+    root = Directory.systemTemp.createTempSync('ann_store_screenshots');
     output = Directory('${root.path}/shots/phone');
   });
 

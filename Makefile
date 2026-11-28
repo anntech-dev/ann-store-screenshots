@@ -1,4 +1,4 @@
-PACKAGE := ann_flavor_test
+PACKAGE := ann_store_screenshots
 VERSION := $(shell sed -n 's/^version:[[:space:]]*//p' pubspec.yaml)
 TAG := v$(VERSION)
 

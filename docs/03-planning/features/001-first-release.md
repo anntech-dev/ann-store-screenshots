@@ -9,7 +9,7 @@ feature: First release - the test helpers, the screenshot driver and an example 
 |---|---|
 | **Status** | `plan:active` |
 | **Requirements** | [CAPT](../../01-requirements/001-capture.md), [DRIV](../../01-requirements/002-driver.md), [CONT](../../01-requirements/003-plugin-contract.md) |
-| **GitHub Issue** | [DEF-001](https://github.com/anntech-dev/ann-flavor-test/issues/1) |
+| **GitHub Issue** | [DEF-001](https://github.com/anntech-dev/ann-store-screenshots/issues/1) |
 | **Last updated** | 2026-11-28 |
 
 ## Plan basis
@@ -129,13 +129,29 @@ the surface (from its source, not run). The user guide says so.
 ## STEP-09 results (2026-11-28)
 
 `make check` passes with 45 tests. A publish dry run on a copy of the files reports no warnings and a
-44 KB archive. Nothing was published. Android was not run again after the STEP-06 fixes.
+44 KB archive. Nothing was published.
+
+The example app was then run again on both STEP-00 devices with this code:
+
+| Check | Android | iOS |
+|---|---|---|
+| `flutter drive`: three 24-bit PNG files at the screen size | passes | passes |
+| Home and list screenshots compared with STEP-05 | identical files | identical files |
+| `flutter test`, nothing saved | passes on the second run | passes |
+| The three STEP-06 checks | pass | passed during STEP-06 |
+
+The first plain test on Android stopped before any test ran: Flutter could not start its development
+service and lost the connection to the emulator.
+
+After the rename to `ann_store_screenshots`
+([ADR-002](../../02-decisions/002-package-name.md)), `flutter drive` passed again on both devices
+with the new example app identifiers, and the home and list screenshots were identical.
 
 ## Files to change
 
 | Area | Files |
 |---|---|
-| Test side | `lib/ann_flavor_test.dart`, `lib/src/` |
+| Test side | `lib/ann_store_screenshots.dart`, `lib/src/` |
 | Driver | `lib/driver.dart`, `lib/src/` |
 | Tests | `test/` |
 | Example | `example/` |
@@ -158,7 +174,7 @@ STEP-06  Gap check against the requirements ✅ Implemented
 STEP-07  User guide review: installation, usage, API, README ✅ Implemented
 STEP-08  Version 0.1.0, changelog, README install snippet, remove publish_to: none ✅ Implemented
 STEP-09  make check ✅ Implemented
-⏸ GATE   Developer reviews the saved screenshots
+⏸ GATE   Developer reviews the saved screenshots ✅ Approved (2026-11-28)
 STEP-10  Pull request; after merge, the developer publishes v0.1.0 as docs/releasing.md describes
 ```
 

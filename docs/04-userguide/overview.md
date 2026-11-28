@@ -1,7 +1,7 @@
 # User guide
 
-`ann_flavor_test` helps an integration test take app store screenshots. The test opens screens and
-names the screenshots; the driver saves each one as a PNG file.
+`ann_store_screenshots` helps an integration test take app store screenshots. The test opens screens
+and names the screenshots; the driver saves each one as a PNG file.
 
 ## Requirements
 
@@ -15,7 +15,7 @@ Add the package to the app's `pubspec.yaml`:
 
 ```yaml
 dev_dependencies:
-  ann_flavor_test: ^0.1.0
+  ann_store_screenshots: ^0.1.0
   flutter_test:
     sdk: flutter
 ```
@@ -24,9 +24,9 @@ To use the git tag instead of pub.dev:
 
 ```yaml
 dev_dependencies:
-  ann_flavor_test:
+  ann_store_screenshots:
     git:
-      url: https://github.com/anntech-dev/ann-flavor-test.git
+      url: https://github.com/anntech-dev/ann-store-screenshots.git
       ref: v0.1.0
   flutter_test:
     sdk: flutter
@@ -43,7 +43,7 @@ A project needs two files.
 `test_driver/integration_test_driver.dart`:
 
 ```dart
-import 'package:ann_flavor_test/driver.dart';
+import 'package:ann_store_screenshots/driver.dart';
 
 Future<void> main() => annIntegrationDriver();
 ```
@@ -53,7 +53,7 @@ Future<void> main() => annIntegrationDriver();
 `integration_test/app_test.dart`, where `your_app` is the app's package name:
 
 ```dart
-import 'package:ann_flavor_test/ann_flavor_test.dart';
+import 'package:ann_store_screenshots/ann_store_screenshots.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:your_app/main.dart' as app;
@@ -181,7 +181,7 @@ The package does not check store rules for sizes or counts, and does not arrange
 
 ## API
 
-`package:ann_flavor_test/ann_flavor_test.dart`, for the test:
+`package:ann_store_screenshots/ann_store_screenshots.dart`, for the test:
 
 | Name | Purpose |
 |---|---|
@@ -193,7 +193,7 @@ The package does not check store rules for sizes or counts, and does not arrange
 | `AnnTestContext.shot(name, {settle = true})` | takes a screenshot |
 | `WidgetTester.pumpUntilFound(finder, {timeout})` | waits until the finder matches |
 
-`package:ann_flavor_test/driver.dart`, for the driver:
+`package:ann_store_screenshots/driver.dart`, for the driver:
 
 | Name | Purpose |
 |---|---|
@@ -214,4 +214,4 @@ driver on the computer.
 | A run prints nothing for a long time | This happened once on each platform and a repeat passed. In automated runs, set a time limit |
 
 A complete app is in the
-[example folder](https://github.com/anntech-dev/ann-flavor-test/tree/main/example).
+[example folder](https://github.com/anntech-dev/ann-store-screenshots/tree/main/example).

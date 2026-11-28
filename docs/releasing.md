@@ -34,7 +34,7 @@ the tests and a pub.dev dry run.
 
 ## pub.dev settings
 
-On `https://pub.dev/packages/ann_flavor_test/admin`, available after the first publication:
+On `https://pub.dev/packages/ann_store_screenshots/admin`, available after the first publication:
 
 - Keep **Enable manual publishing** on.
 - Leave automated publishing off.
