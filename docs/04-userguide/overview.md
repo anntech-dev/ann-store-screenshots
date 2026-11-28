@@ -6,8 +6,10 @@ and names the screenshots; the driver saves each one as a PNG file.
 ## Requirements
 
 - Flutter 3.32.0 or later. The package was tried with Flutter 3.50.1.
-- Android or iOS. It was tried on an Android 14 emulator and an iOS 27 iPhone simulator, both without
-  a device window. Tablets, TV, Android 15 or newer and real devices were not tried.
+- Android, iOS, or Apple TV with [`flutter-tvos`](https://github.com/fluttertv/flutter-tvos). It was
+  tried on an Android 14 emulator, an iOS 27 iPhone simulator, and tvOS 27 Apple TV 4K simulators at
+  1080p and 4K with `flutter-tvos` v3.50.1-tvos.1.13.0, all without a device window. Tablets, Android
+  TV, Android 15 or newer and real devices were not tried.
 
 ## Installation
 
@@ -15,7 +17,7 @@ Add the package to the app's `pubspec.yaml`:
 
 ```yaml
 dev_dependencies:
-  ann_store_screenshots: ^0.1.0
+  ann_store_screenshots: ^0.2.0
   flutter_test:
     sdk: flutter
 ```
@@ -27,7 +29,7 @@ dev_dependencies:
   ann_store_screenshots:
     git:
       url: https://github.com/anntech-dev/ann-store-screenshots.git
-      ref: v0.1.0
+      ref: v0.2.0
   flutter_test:
     sdk: flutter
 ```
@@ -101,6 +103,20 @@ flutter test integration_test/app_test.dart --dart-define=flavor=free -d DEVICE_
 
 The same test runs and nothing is saved.
 
+### Apple TV
+
+Use the same two files, and run them with `flutter-tvos` in place of `flutter`:
+
+```bash
+flutter-tvos drive --driver=test_driver/integration_test_driver.dart --target=integration_test/app_test.dart --dart-define=flavor=free -d DEVICE_ID
+```
+
+`integration_test` cannot capture the screen on Apple TV, so the package draws what Flutter shows,
+at the size of the screen: 1920×1080 or 3840×2160.
+
+- **Native views, such as video, are missing from these screenshots.**
+- A debug build is needed, which is what `flutter-tvos drive` builds unless told otherwise.
+
 ### Inputs
 
 | Input | Kind | Meaning | When absent |
@@ -172,7 +188,8 @@ await ann.tester.pumpUntilFound(
 
 - 24-bit PNG: 8 bits per channel, without transparency.
 - The size of the capture; images are not scaled or cropped.
-- An embedded color profile is kept and colors are not converted. iOS captures use Display P3.
+- An embedded color profile is kept and colors are not converted. iOS captures use Display P3; Apple
+  TV captures have no profile.
 - Files are written after the tests have finished. When a test fails, the screenshots taken before
   the failure are still written, and the run fails.
 - The package deletes nothing. Empty the folder first if old screenshots must not remain.
@@ -211,6 +228,7 @@ driver on the computer.
 | `the screen did not settle within 10 seconds` | Pass `settle: false` to that `shot` |
 | `pumpAndSettle timed out` | The screen kept animating in `startApp` or in the test's own `pumpAndSettle`; use `pumpUntilFound` in the test |
 | `Screenshot "..." did not complete within 30 seconds` | The device did not return the capture; run again |
+| `there is no rendered layer` | Apple TV: use a debug build, not profile or release |
 | A run prints nothing for a long time | This happened once on each platform and a repeat passed. In automated runs, set a time limit |
 
 A complete app is in the

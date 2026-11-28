@@ -8,6 +8,9 @@ screenshots/
 *.local.*
 __pycache__/
 
+# The tvOS runner of the example is several times the size of the package
+example/tvos/
+
 # Development files that are not part of the package
 CLAUDE.md
 CONTRIBUTING.md

@@ -1,5 +1,5 @@
 ---
-status: req:stable
+status: req:approved
 ---
 
 # Starting the app and capturing
@@ -7,11 +7,11 @@ status: req:stable
 | Field | Value |
 |---|---|
 | **Module** | `CAPT` |
-| **Status** | `req:stable` |
-| **REQ range** | REQ-CAPT-00010 → REQ-CAPT-00050 |
+| **Status** | `req:approved` |
+| **REQ range** | REQ-CAPT-00010 → REQ-CAPT-00060 |
 | **Last updated** | 2026-11-28 |
-| **Addressed by** | [Plan 001](../03-planning/features/001-first-release.md) |
-| **GitHub issue** | [DEF-001](https://github.com/anntech-dev/ann-store-screenshots/issues/1) |
+| **Addressed by** | [Plan 001](../03-planning/features/001-first-release.md), [Plan 002](../03-planning/features/002-apple-tv.md) |
+| **GitHub issue** | [DEF-001](https://github.com/anntech-dev/ann-store-screenshots/issues/1), [DEF-006](https://github.com/anntech-dev/ann-store-screenshots/issues/6) |
 
 ## Why
 
@@ -55,3 +55,10 @@ A test run with `flutter test`, where no driver can save files, does not fail be
 
 A helper waits until a finder matches. When the time limit passes first, the test fails with a
 message naming the finder.
+
+## REQ-CAPT-00060: Apple TV
+
+On Apple TV (tvOS), where `integration_test` cannot capture the screen, `shot` captures what Flutter
+draws, at the screen's physical size, and hands it to the driver like any other screenshot. Native
+views are not part of the image. When the screen cannot be captured, the test fails with a message
+that names the screenshot and says why. Capture on Android and iOS does not change.
