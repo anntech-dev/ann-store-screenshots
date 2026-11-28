@@ -7,9 +7,7 @@ Integration test and store screenshot helpers for Flutter apps, on Android and i
 - The same test runs with or without saving screenshots.
 - It works with a plain `flutter drive`.
 
-> **Status: in development.** Version 0.1.0 is not released yet.
-
-## Installation (from the first release)
+## Installation
 
 ```yaml
 dev_dependencies:

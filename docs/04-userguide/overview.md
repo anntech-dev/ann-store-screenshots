@@ -3,8 +3,6 @@
 `ann_flavor_test` helps an integration test take app store screenshots. The test opens screens and
 names the screenshots; the driver saves each one as a PNG file.
 
-Version 0.1.0 is not released yet.
-
 ## Requirements
 
 - Flutter 3.32.0 or later. The package was tried with Flutter 3.50.1.

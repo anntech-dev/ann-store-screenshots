@@ -126,6 +126,11 @@ Open points for the developer:
 `startApp` works once per test on Android, where `integration_test` refuses a second conversion of
 the surface (from its source, not run). The user guide says so.
 
+## STEP-09 results (2026-11-28)
+
+`make check` passes with 45 tests. A publish dry run on a copy of the files reports no warnings and a
+44 KB archive. Nothing was published. Android was not run again after the STEP-06 fixes.
+
 ## Files to change
 
 | Area | Files |
@@ -151,8 +156,8 @@ STEP-04  Driver ✅ Implemented
 STEP-05  Example app coverage: create the app and its screenshot test; run it with flutter drive and flutter test on both platforms ✅ Implemented
 STEP-06  Gap check against the requirements ✅ Implemented
 STEP-07  User guide review: installation, usage, API, README ✅ Implemented
-STEP-08  Version 0.1.0, changelog, README install snippet, remove publish_to: none
-STEP-09  make check
+STEP-08  Version 0.1.0, changelog, README install snippet, remove publish_to: none ✅ Implemented
+STEP-09  make check ✅ Implemented
 ⏸ GATE   Developer reviews the saved screenshots
 STEP-10  Pull request; after merge, the developer publishes v0.1.0 as docs/releasing.md describes
 ```

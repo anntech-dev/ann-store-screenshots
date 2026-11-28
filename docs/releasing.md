@@ -9,8 +9,7 @@ works.
 
 ## Steps
 
-1. Set the version (`X.Y.Z`) in `pubspec.yaml`. For the first release, also remove
-   `publish_to: none`.
+1. Set the version (`X.Y.Z`) in `pubspec.yaml`.
 2. Add `## X.Y.Z` to `CHANGELOG.md`.
 3. Update the install snippet in `README.md`.
 4. Merge to `main` and push.
