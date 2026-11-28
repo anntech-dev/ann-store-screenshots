@@ -1,5 +1,5 @@
 ---
-status: plan:active
+status: plan:complete
 feature: First release - the test helpers, the screenshot driver and an example app
 ---
 
@@ -7,7 +7,7 @@ feature: First release - the test helpers, the screenshot driver and an example 
 
 | | |
 |---|---|
-| **Status** | `plan:active` |
+| **Status** | `plan:complete` |
 | **Requirements** | [CAPT](../../01-requirements/001-capture.md), [DRIV](../../01-requirements/002-driver.md), [CONT](../../01-requirements/003-plugin-contract.md) |
 | **GitHub Issue** | [DEF-001](https://github.com/anntech-dev/ann-store-screenshots/issues/1) |
 | **Last updated** | 2026-11-28 |
@@ -147,6 +147,17 @@ After the rename to `ann_store_screenshots`
 ([ADR-002](../../02-decisions/002-package-name.md)), `flutter drive` passed again on both devices
 with the new example app identifiers, and the home and list screenshots were identical.
 
+## STEP-10 results (2026-11-28)
+
+- [Pull request 2](https://github.com/anntech-dev/ann-store-screenshots/pull/2) passed its check and
+  was merged.
+- The developer published 0.1.0 to [pub.dev](https://pub.dev/packages/ann_store_screenshots) and
+  pushed the tag `v0.1.0` on commit `a10e79e`.
+- `make publish` did not work: with Flutter 3.50.1, `flutter pub publish` did not receive the answer
+  to its confirmation question. The developer ran `dart pub publish`. The target is fixed after this
+  release.
+- The two open points of STEP-06 stay as they are in 0.1.0.
+
 ## Files to change
 
 | Area | Files |
@@ -175,7 +186,7 @@ STEP-07  User guide review: installation, usage, API, README ✅ Implemented
 STEP-08  Version 0.1.0, changelog, README install snippet, remove publish_to: none ✅ Implemented
 STEP-09  make check ✅ Implemented
 ⏸ GATE   Developer reviews the saved screenshots ✅ Approved (2026-11-28)
-STEP-10  Pull request; after merge, the developer publishes v0.1.0 as docs/releasing.md describes
+STEP-10  Pull request; after merge, the developer publishes v0.1.0 as docs/releasing.md describes ✅ Implemented
 ```
 
 ## Breaking changes

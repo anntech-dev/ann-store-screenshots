@@ -1,5 +1,5 @@
 ---
-status: req:approved
+status: req:stable
 ---
 
 # Starting the app and capturing
@@ -7,7 +7,7 @@ status: req:approved
 | Field | Value |
 |---|---|
 | **Module** | `CAPT` |
-| **Status** | `req:approved` |
+| **Status** | `req:stable` |
 | **REQ range** | REQ-CAPT-00010 → REQ-CAPT-00050 |
 | **Last updated** | 2026-11-28 |
 | **Addressed by** | [Plan 001](../03-planning/features/001-first-release.md) |
