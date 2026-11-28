@@ -18,4 +18,5 @@ Number decisions in sequence. Never rewrite or delete one; supersede it.
 |---|---|
 | [ADR-001: An independent public repository](001-independent-repository.md) | `adr:accepted` |
 | [ADR-002: The package is named ann_store_screenshots](002-package-name.md) | `adr:accepted` |
+| [ADR-003: A workflow publishes new versions from main](003-publishing-workflow.md) | `adr:accepted` |
 <!-- index:end -->

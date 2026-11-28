@@ -1,52 +1,60 @@
 # Releasing to pub.dev
 
-Publishing is manual. Only the developer publishes, from their own computer. No workflow publishes,
-and no publishing credential is stored in this repository or on GitHub.
+The [publish workflow](../.github/workflows/publish.yml) releases the package. It runs on every push
+to `main`, and when the version in `pubspec.yaml` is not on pub.dev yet it publishes it. **Merging a
+version change is the release** ([ADR-003](02-decisions/003-publishing-workflow.md)).
 
-A published version cannot be deleted. It can only be retracted, within seven days. pub.dev does not
-allow publishing a package just to reserve its name, so the first publication waits until the package
-works.
+A published version cannot be deleted. It can only be retracted, within seven days.
 
 ## Steps
 
-1. Set the version (`X.Y.Z`) in `pubspec.yaml`.
+1. On a branch, set the version (`X.Y.Z`) in `pubspec.yaml`.
 2. Add `## X.Y.Z` to `CHANGELOG.md`.
-3. Update the install snippet in `README.md`.
-4. Merge these changes into `main` through a pull request, then update your local `main`.
-5. Check the release without publishing:
+3. Update the install snippets in `README.md` and the user guide.
+4. Check the release without publishing:
 
    ```bash
    make release-check
    ```
 
-6. Publish:
+5. Open a pull request. Approving it approves the release. An administrator can merge it without
+   approval, once its check passes.
+6. Merge it. In the repository's **Actions** tab, the **Publish** run checks the version, publishes it
+   and tags the commit `vX.Y.Z`.
+7. Check the package page on pub.dev. A new version can take some minutes to appear.
 
-   ```bash
-   make publish
-   ```
+A version with a suffix, such as `X.Y.Z-dev`, is not published.
 
-   This repeats the checks, then runs `dart pub publish`, which lists the files and asks for
-   confirmation. Answer `n` to stop: nothing is published or tagged. After a successful upload it
-   pushes the tag `vX.Y.Z`.
+## The sign-in secret
 
-   Use `dart pub publish`, not `flutter pub publish`: with Flutter 3.50.1 the latter does not receive
-   the answer and waits forever.
+The workflow signs in to pub.dev with the repository secret `PUB_CREDENTIALS`, which holds the
+sign-in file of a person who may publish the package. It can publish every package that person can,
+and anyone with write access to the repository can use it in a workflow.
 
-The checks cover the version, the changelog, a clean `main` equal to `origin/main`, an unused tag,
-the tests and a pub.dev dry run.
+To set or renew it on macOS:
+
+```bash
+dart pub login
+```
+
+```bash
+gh secret set PUB_CREDENTIALS --repo anntech-dev/ann-store-screenshots < "$HOME/Library/Application Support/dart/pub-credentials.json"
+```
+
+Never commit that file or paste its contents anywhere.
 
 ## pub.dev settings
 
-On `https://pub.dev/packages/ann_store_screenshots/admin`, available after the first publication:
+On `https://pub.dev/packages/ann_store_screenshots/admin`:
 
-- Keep **Enable manual publishing** on.
+- Keep **Enable manual publishing** on: the workflow publishes as a signed-in person.
 - Leave automated publishing off.
-- Optionally move the package to a verified publisher. This cannot be undone.
 
 ## When it fails
 
 | What happened | What to do |
 |---|---|
-| A check or the upload failed | Fix the cause, through a pull request if files change, and run `make publish` again |
-| Published, but the tag was not pushed | Create it on the published commit with `git tag -a vX.Y.Z` and push it |
+| A check failed | Fix it through a pull request; merging runs the workflow again |
+| Signing in failed, or the publish job timed out | Renew the secret, then run **Publish** on `main` from the Actions tab |
+| Published, but the tag job failed | Use **Re-run failed jobs** on that run |
 | A wrong version was published | Retract it within seven days, or release a higher one |

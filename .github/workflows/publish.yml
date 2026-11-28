@@ -1,0 +1,94 @@
+name: Publish
+
+# A new version on main is released to pub.dev: merging a version change is the
+# release. See docs/releasing.md.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One release at a time, and a running one is never cancelled.
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+jobs:
+  detect:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    outputs:
+      publish: ${{ steps.release.outputs.publish }}
+      version: ${{ steps.release.outputs.version }}
+    steps:
+      # Actions are pinned to commits because this workflow can publish.
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+
+      - name: Compare the version with pub.dev
+        id: release
+        run: |
+          version=$(sed -n 's/^version:[[:space:]]*//p' pubspec.yaml)
+          publish=false
+          if ! echo "$version" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$'; then
+            echo "$version is not a release version: nothing to publish"
+          else
+            status=$(curl --silent --show-error --retry 3 --output /dev/null \
+              --write-out '%{http_code}' \
+              "https://pub.dev/api/packages/ann_store_screenshots/versions/$version")
+            case "$status" in
+              200) echo "$version is already on pub.dev" ;;
+              404) echo "$version is not on pub.dev yet"; publish=true ;;
+              *) echo "pub.dev answered $status"; exit 1 ;;
+            esac
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "publish=$publish" >> "$GITHUB_OUTPUT"
+
+  publish:
+    needs: detect
+    if: needs.detect.outputs.publish == 'true'
+    runs-on: ubuntu-latest
+    # An expired sign-in makes pub wait for a browser instead of failing.
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          channel: stable
+
+      - run: flutter pub get
+
+      - run: make release-check
+
+      - name: Publish to pub.dev
+        env:
+          PUB_CREDENTIALS: ${{ secrets.PUB_CREDENTIALS }}
+        run: |
+          [ -n "$PUB_CREDENTIALS" ] || { echo "The PUB_CREDENTIALS secret is not set"; exit 1; }
+          directory="${XDG_CONFIG_HOME:-$HOME/.config}/dart"
+          mkdir -p "$directory"
+          trap 'rm -f "$directory/pub-credentials.json"' EXIT
+          (umask 077; printf '%s\n' "$PUB_CREDENTIALS" > "$directory/pub-credentials.json")
+          dart pub publish --force
+
+  # A job of its own, so that a failed tag can be retried without publishing.
+  tag:
+    needs: [detect, publish]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Tag the published commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.detect.outputs.version }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/git/refs" \
+            -f ref="refs/tags/v$VERSION" -f sha="$GITHUB_SHA"

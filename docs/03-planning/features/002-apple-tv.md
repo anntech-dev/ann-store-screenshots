@@ -132,7 +132,7 @@ STEP-07  User guide review: installation, usage, platforms, native views, README
 STEP-08  Version 0.2.0, changelog, README install snippet ✅ Implemented
 STEP-09  make check ✅ Implemented
 ⏸ GATE   Developer reviews the Apple TV screenshots ✅ Approved (2026-11-28)
-STEP-10  Pull request, approved by a code owner; after merge, the developer publishes v0.2.0
+STEP-10  Pull request, approved by a code owner; v0.2.0 is then published by the workflow of ADR-003
 ```
 
 ## Breaking changes

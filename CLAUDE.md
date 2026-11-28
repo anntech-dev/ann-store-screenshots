@@ -69,7 +69,8 @@ Bug fixes and small configuration changes need no plan.
 ## Branches and commits
 
 - Never push to `main`. Every change, documentation included, goes on a branch and merges through a
-  pull request that a code owner approves.
+  pull request that a code owner approves. Administrators can merge without that approval: do so only
+  when the developer asks for it for that pull request.
 - Name a branch `plan/NNN-short-title` for planned work, and otherwise `fix/`, `docs/` or `chore/`
   followed by a short title.
 - Commit, push or open a pull request only when the developer asks.
@@ -92,10 +93,11 @@ Format only the files you changed.
 `pubspec.yaml` holds the version. Each release updates `CHANGELOG.md` and the install snippet in
 `README.md`, and is tagged `vX.Y.Z`.
 
-Publishing to pub.dev is manual and done only by the developer, as
-[docs/releasing.md](docs/releasing.md) describes. Never run `make publish`, or `flutter pub publish`
-or `dart pub publish` without `--dry-run`, and never push a release tag. Do not add a workflow that
-publishes.
+The publish workflow releases to pub.dev when a new version reaches `main`, as
+[docs/releasing.md](docs/releasing.md) describes. Merging a version change is therefore a release:
+say so when opening such a pull request, and merge it only when the developer asks for the release.
+Never run `flutter pub publish` or `dart pub publish` without `--dry-run`, never push a release tag,
+and never read or handle the publishing secret. No other workflow may publish or use that secret.
 
 ## Style
 
