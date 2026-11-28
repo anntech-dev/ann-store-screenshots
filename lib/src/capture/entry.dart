@@ -1,0 +1,46 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:integration_test/integration_test.dart';
+
+import 'binding_capture.dart';
+import 'context.dart';
+
+typedef AnnTest = Future<void> Function(AnnTestContext ann);
+
+/// The whole body of a test's `main`: runs the test that [tests] holds for the
+/// `flavor` dart-define.
+///
+/// The test is described by the `testcase_name` dart-define, or by the flavor.
+void annIntegrationTests(Map<String, AnnTest> tests) {
+  final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+  const flavor = String.fromEnvironment('flavor');
+  const testCaseName = String.fromEnvironment('testcase_name');
+
+  testWidgets(describeTest(flavor: flavor, testCaseName: testCaseName), (
+    tester,
+  ) async {
+    final test = selectTest(tests, flavor);
+    await test(
+      AnnTestContext(
+        tester: tester,
+        flavor: flavor,
+        capture: BindingCapture(binding),
+      ),
+    );
+  });
+}
+
+AnnTest selectTest(Map<String, AnnTest> tests, String flavor) {
+  final known = tests.keys.join(', ');
+  return tests[flavor] ??
+      fail(
+        flavor.isEmpty
+            ? 'No flavor: pass --dart-define=flavor=<name>. '
+                  'Known flavors: $known'
+            : 'Unknown flavor "$flavor". Known flavors: $known',
+      );
+}
+
+String describeTest({required String flavor, required String testCaseName}) {
+  if (testCaseName.isNotEmpty) return testCaseName;
+  return flavor.isNotEmpty ? flavor : 'no flavor';
+}

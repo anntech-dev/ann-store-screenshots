@@ -11,7 +11,7 @@ status: req:approved
 | **REQ range** | REQ-CAPT-00010 → REQ-CAPT-00050 |
 | **Last updated** | 2026-11-28 |
 | **Addressed by** | [Plan 001](../03-planning/features/001-first-release.md) |
-| **GitHub issue** | [DEF-001](https://github.com/anntech-dev/ann-flavor-test/issues/1) |
+| **GitHub issue** | [DEF-001](https://github.com/anntech-dev/ann-store-screenshots/issues/1) |
 
 ## Why
 

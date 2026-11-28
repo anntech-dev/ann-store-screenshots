@@ -1,4 +1,4 @@
-# ann_flavor_test — AI Working Guide
+# ann_store_screenshots — AI Working Guide
 
 Read this fully before making any change.
 
@@ -19,8 +19,8 @@ A Flutter package for integration tests that capture app store screenshots.
 
 | Library | Runs on | Purpose |
 |---|---|---|
-| `package:ann_flavor_test/ann_flavor_test.dart` | the device, inside integration tests | start the app, name screenshots |
-| `package:ann_flavor_test/driver.dart` | the host, with `flutter drive` | save screenshots without alpha |
+| `package:ann_store_screenshots/ann_store_screenshots.dart` | the device, inside integration tests | start the app, name screenshots |
+| `package:ann_store_screenshots/driver.dart` | the host, with `flutter drive` | save screenshots without alpha |
 
 Rules:
 

@@ -1,5 +1,12 @@
 # Changelog
 
-## 0.1.0-dev
+## 0.1.0
 
-- Repository structure, draft requirements and the first release plan. No functionality yet.
+First release, for Android and iOS.
+
+- `annIntegrationTests` runs the test function selected by the `flavor` dart-define.
+- `startApp` starts the app and prepares it for screenshots: no debug banner, and on Android no
+  system bars.
+- `shot` takes a named screenshot, and `pumpUntilFound` waits for a widget.
+- `annIntegrationDriver` saves each screenshot as a 24-bit PNG without transparency, in
+  `ANN_SCREENSHOT_DIR` or `screenshots/`.

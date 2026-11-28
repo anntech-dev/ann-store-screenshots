@@ -1,4 +1,4 @@
-PACKAGE := ann_flavor_test
+PACKAGE := ann_store_screenshots
 VERSION := $(shell sed -n 's/^version:[[:space:]]*//p' pubspec.yaml)
 TAG := v$(VERSION)
 
@@ -10,7 +10,8 @@ setup:
 	flutter pub get
 
 format-check:
-	dart format --output=none --set-exit-if-changed lib test
+	dart format --output=none --set-exit-if-changed lib test \
+		example/lib example/integration_test example/test_driver
 
 analyze:
 	flutter analyze
