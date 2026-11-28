@@ -1,0 +1,19 @@
+name: ann_flavor_test_example
+description: Example app for ann_flavor_test.
+publish_to: none
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.8.1
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+# integration_test comes with ann_flavor_test, so it is not listed here.
+dev_dependencies:
+  ann_flavor_test:
+    path: ../
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0

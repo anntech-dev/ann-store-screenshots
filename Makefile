@@ -10,7 +10,8 @@ setup:
 	flutter pub get
 
 format-check:
-	dart format --output=none --set-exit-if-changed lib test
+	dart format --output=none --set-exit-if-changed lib test \
+		example/lib example/integration_test example/test_driver
 
 analyze:
 	flutter analyze

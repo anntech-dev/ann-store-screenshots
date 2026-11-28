@@ -67,6 +67,36 @@ an iPhone 17 simulator (iOS 27.0, 1206×2622) booted with `simctl`, without the 
 - Not tried: tablets, TV, Android 15 or newer, real devices, an older Flutter, and how an app with
   content near the screen edges looks in each Android mode.
 
+## STEP-05 results (2026-11-28)
+
+The [example app](../../../example/README.md) run on the STEP-00 devices, without device windows,
+with the package as its only added dependency besides `flutter_test` and `flutter_lints`.
+
+| Check | Android | iOS |
+|---|---|---|
+| `flutter drive`: one file per `shot` | 3 files | 3 files |
+| Saved image | 1080×2220, 8-bit RGB | 1206×2622, 8-bit RGB, Display P3 profile |
+| System bars and debug banner | not in the capture | not in the capture |
+| One unchanged screen captured four times | passes | passes |
+| `fullScreen: false` | 1080×2154 | 1206×2622 |
+| `shot` without `startApp` | fails at once: `integration_test` asks for the surface to be converted | works |
+| `flutter test` | passes, nothing saved | passes, nothing saved |
+| No or unknown `flavor` | fails, listing the flavors | not repeated |
+| `ANN_SCREENSHOT_DIR` unset | saves to `screenshots/` | not repeated |
+| `ANN_SCREENSHOT_DIR` is a file | run fails, naming the screenshot | not repeated |
+
+- The 1 second wait after hiding the system bars was enough on this emulator: the first capture
+  already had the full size.
+- `integration_test` needs no entry in the app's `pubspec.yaml`; its plugin is registered through
+  the package.
+- Saving one 2064×2752 16-bit capture takes about 1.1 s, and a 1320×2868 one 0.8 s (generated
+  images).
+- Once on each platform a first run stalled and a repeat passed: on Android `flutter drive` could not
+  connect to the started app right after the emulator booted; on iOS `flutter test` printed nothing
+  after the build. A tool that runs these tests needs a time limit.
+- The example uses the `bin` Gradle distribution, which is much smaller than `all`.
+- Not tried: tablets, TV, Android 15 or newer, real devices.
+
 ## Files to change
 
 | Area | Files |
@@ -89,7 +119,7 @@ STEP-01  Settle the open questions; requirements to req:review, then req:approve
 STEP-02  Tests first (failing) ✅ Implemented
 STEP-03  Test side ✅ Implemented
 STEP-04  Driver ✅ Implemented
-STEP-05  Example app coverage: create the app and its screenshot test; run it with flutter drive and flutter test on both platforms
+STEP-05  Example app coverage: create the app and its screenshot test; run it with flutter drive and flutter test on both platforms ✅ Implemented
 STEP-06  Gap check against the requirements
 STEP-07  User guide review: installation, usage, API, README
 STEP-08  Version 0.1.0, changelog, README install snippet, remove publish_to: none
@@ -105,4 +135,3 @@ None: first release.
 ## Risks
 
 - An app that sets its own system UI mode after `startApp` would shrink the Android capture again.
-- `image` decoding large tablet captures may be slow; measure in STEP-05.
