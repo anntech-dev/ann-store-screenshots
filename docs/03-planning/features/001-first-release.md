@@ -97,6 +97,35 @@ with the package as its only added dependency besides `flutter_test` and `flutte
 - The example uses the `bin` Gradle distribution, which is much smaller than `all`.
 - Not tried: tablets, TV, Android 15 or newer, real devices.
 
+## STEP-06 results (2026-11-28)
+
+Each requirement was compared with the code and its tests.
+
+| Finding | Requirement | Result |
+|---|---|---|
+| `shot` waited up to 10 minutes for a screen that never settles, and then did not name the screenshot | REQ-CAPT-00030 asks for a brief wait | fixed: a 10 second limit, with a message that names the screenshot and `settle: false` |
+| `FlutterError.onError` stayed replaced when the start function or the wait after it failed | REQ-CAPT-00020 | fixed: restored on failure too |
+| The lowest allowed `image` version had not been tried | REQ-DRIV-00030 | all tests pass with `image` 4.5.0 |
+
+No other gap was found. The wiring in `annIntegrationTests` and the capture through the binding are
+covered by real runs only.
+
+Checked on the iPhone 17 simulator with `flutter drive`:
+
+- a start function that replaces the error handler and throws fails the run with its error;
+- `shot` on a screen that never settles fails the run, naming the screenshot;
+- a screenshot taken before a test failure is saved, and the run fails.
+
+Open points for the developer:
+
+| # | Point | Today |
+|---|---|---|
+| 1 | `startApp` on a first screen that never stops animating | fails only after about 10 minutes (from the Flutter source, not run); changing it changes REQ-CAPT-00020 |
+| 2 | The 10 second limit of `shot` | chosen during this step; no requirement names a number |
+
+`startApp` works once per test on Android, where `integration_test` refuses a second conversion of
+the surface (from its source, not run). The user guide says so.
+
 ## Files to change
 
 | Area | Files |
@@ -120,8 +149,8 @@ STEP-02  Tests first (failing) ✅ Implemented
 STEP-03  Test side ✅ Implemented
 STEP-04  Driver ✅ Implemented
 STEP-05  Example app coverage: create the app and its screenshot test; run it with flutter drive and flutter test on both platforms ✅ Implemented
-STEP-06  Gap check against the requirements
-STEP-07  User guide review: installation, usage, API, README
+STEP-06  Gap check against the requirements ✅ Implemented
+STEP-07  User guide review: installation, usage, API, README ✅ Implemented
 STEP-08  Version 0.1.0, changelog, README install snippet, remove publish_to: none
 STEP-09  make check
 ⏸ GATE   Developer reviews the saved screenshots

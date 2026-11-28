@@ -1,4 +1,219 @@
 # User guide
 
-The package is not released yet. This guide is written as part of
-[plan 001](../03-planning/features/001-first-release.md).
+`ann_flavor_test` helps an integration test take app store screenshots. The test opens screens and
+names the screenshots; the driver saves each one as a PNG file.
+
+Version 0.1.0 is not released yet.
+
+## Requirements
+
+- Flutter 3.32.0 or later. The package was tried with Flutter 3.50.1.
+- Android or iOS. It was tried on an Android 14 emulator and an iOS 27 iPhone simulator, both without
+  a device window. Tablets, TV, Android 15 or newer and real devices were not tried.
+
+## Installation
+
+Add the package to the app's `pubspec.yaml`:
+
+```yaml
+dev_dependencies:
+  ann_flavor_test: ^0.1.0
+  flutter_test:
+    sdk: flutter
+```
+
+To use the git tag instead of pub.dev:
+
+```yaml
+dev_dependencies:
+  ann_flavor_test:
+    git:
+      url: https://github.com/anntech-dev/ann-flavor-test.git
+      ref: v0.1.0
+  flutter_test:
+    sdk: flutter
+```
+
+The app does not need to list `integration_test`.
+
+## Setup
+
+A project needs two files.
+
+### The driver
+
+`test_driver/integration_test_driver.dart`:
+
+```dart
+import 'package:ann_flavor_test/driver.dart';
+
+Future<void> main() => annIntegrationDriver();
+```
+
+### The test
+
+`integration_test/app_test.dart`, where `your_app` is the app's package name:
+
+```dart
+import 'package:ann_flavor_test/ann_flavor_test.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:your_app/main.dart' as app;
+
+void main() => annIntegrationTests({'free': storeScreenshots});
+
+Future<void> storeScreenshots(AnnTestContext ann) async {
+  await ann.startApp(app.main);
+  await ann.shot('01_home');
+
+  await ann.tester.tap(find.byKey(const Key('open-list')));
+  await ann.tester.pumpUntilFound(find.text('Item 5'));
+  await ann.shot('02_list');
+}
+```
+
+The keys of the map are flavor names, and each has its own test function. Several flavors can share
+one function. An app without flavors uses a single name of its choice.
+
+## Running
+
+Start an emulator or a simulator, then find its ID with `flutter devices`.
+
+### Save screenshots
+
+```bash
+flutter drive --driver=test_driver/integration_test_driver.dart --target=integration_test/app_test.dart --dart-define=flavor=free -d DEVICE_ID
+```
+
+The screenshots are saved in `screenshots/`. Set the `ANN_SCREENSHOT_DIR` environment variable to
+use another folder:
+
+```bash
+ANN_SCREENSHOT_DIR=screenshots/phone flutter drive --driver=test_driver/integration_test_driver.dart --target=integration_test/app_test.dart --dart-define=flavor=free -d DEVICE_ID
+```
+
+Run the command once for each device, with a different folder for each, because a file with the same
+name is overwritten.
+
+### Test without screenshots
+
+```bash
+flutter test integration_test/app_test.dart --dart-define=flavor=free -d DEVICE_ID
+```
+
+The same test runs and nothing is saved.
+
+### Inputs
+
+| Input | Kind | Meaning | When absent |
+|---|---|---|---|
+| `flavor` | `--dart-define` | selects the test function | the test fails |
+| `testcase_name` | `--dart-define` | describes the test in the output | the flavor name is used |
+| `ANN_SCREENSHOT_DIR` | environment variable | folder for the screenshots | `screenshots/` |
+
+`flavor` is separate from Flutter's `--flavor` option, which selects the native build. An app with
+native flavors needs both:
+`--flavor free --dart-define=flavor=free`.
+
+## Writing a test
+
+### Starting the app
+
+Call `startApp` once, before the first screenshot, and pass it the app's start function. If `main`
+waits for something before `runApp`, declare it as `Future<void> main() async`.
+
+`startApp`:
+
+- hides the debug banner;
+- restores Flutter's error handler if the app replaces it while starting, so that test failures are
+  still reported;
+- waits until the screen stops changing;
+- on Android, hides the status and navigation bars, so that a screenshot has the size of the screen.
+
+**The first screen must stop animating.** With an endless animation, such as a loading indicator
+that never goes away, `startApp` fails, and only after about 10 minutes.
+
+On Android the app is laid out without system bar padding while the bars are hidden. Check content
+near the edges of the screen. To keep the app's own system UI mode, use:
+
+```dart
+await ann.startApp(app.main, fullScreen: false);
+```
+
+The screenshot then leaves out the area of the navigation bar. The same happens when the app changes
+the system UI mode itself after it has started.
+
+### Taking screenshots
+
+`shot('01_home')` saves `01_home.png`.
+
+- A name may contain letters, digits, `_` and `-`.
+- A name is captured once in a test. Later calls with the same name do nothing.
+- `shot` first waits up to 10 seconds for the screen to stop changing, and fails if it does not.
+- For a screen that never stops animating, capture a single frame:
+
+  ```dart
+  await ann.shot('03_activity', settle: false);
+  ```
+
+- A capture that does not complete within 30 seconds fails the test.
+
+### Waiting for a widget
+
+Use `pumpUntilFound` when a screen appears after loading. It fails after 10 seconds unless another
+limit is given:
+
+```dart
+await ann.tester.pumpUntilFound(
+  find.text('Item 5'),
+  timeout: const Duration(seconds: 30),
+);
+```
+
+## The saved files
+
+- 24-bit PNG: 8 bits per channel, without transparency.
+- The size of the capture; images are not scaled or cropped.
+- An embedded color profile is kept and colors are not converted. iOS captures use Display P3.
+- Files are written after the tests have finished. When a test fails, the screenshots taken before
+  the failure are still written, and the run fails.
+- The package deletes nothing. Empty the folder first if old screenshots must not remain.
+
+The package does not check store rules for sizes or counts, and does not arrange files for upload.
+
+## API
+
+`package:ann_flavor_test/ann_flavor_test.dart`, for the test:
+
+| Name | Purpose |
+|---|---|
+| `annIntegrationTests(tests)` | the body of `main`: runs the function for the `flavor` dart-define |
+| `AnnTest` | the type of a test function: `Future<void> Function(AnnTestContext ann)` |
+| `AnnTestContext.tester` | the `WidgetTester` |
+| `AnnTestContext.flavor` | the flavor name |
+| `AnnTestContext.startApp(start, {fullScreen = true})` | starts the app and prepares capture |
+| `AnnTestContext.shot(name, {settle = true})` | takes a screenshot |
+| `WidgetTester.pumpUntilFound(finder, {timeout})` | waits until the finder matches |
+
+`package:ann_flavor_test/driver.dart`, for the driver:
+
+| Name | Purpose |
+|---|---|
+| `annIntegrationDriver()` | the body of the driver's `main`: runs the tests and saves the screenshots |
+
+Do not import one of these libraries where the other belongs: the test runs on the device and the
+driver on the computer.
+
+## Problems
+
+| Message or symptom | Cause and fix |
+|---|---|
+| `No flavor` or `Unknown flavor` | Pass `--dart-define=flavor=<name>` with a name from the map |
+| `Call convertFlutterSurfaceToImage() before taking a screenshot` | Android: call `startApp` before `shot` |
+| `the screen did not settle within 10 seconds` | Pass `settle: false` to that `shot` |
+| `pumpAndSettle timed out` | The screen kept animating in `startApp` or in the test's own `pumpAndSettle`; use `pumpUntilFound` in the test |
+| `Screenshot "..." did not complete within 30 seconds` | The device did not return the capture; run again |
+| A run prints nothing for a long time | This happened once on each platform and a repeat passed. In automated runs, set a time limit |
+
+A complete app is in the
+[example folder](https://github.com/anntech-dev/ann-flavor-test/tree/main/example).

@@ -132,6 +132,27 @@ void main() {
       expect(after, same(before));
     });
 
+    testWidgets('restores FlutterError.onError when the start fails', (
+      tester,
+    ) async {
+      final before = FlutterError.onError;
+
+      Object? failure;
+      try {
+        await contextFor(tester).startApp(() {
+          FlutterError.onError = (_) {};
+          throw StateError('no start');
+        });
+      } on StateError catch (error) {
+        failure = error;
+      }
+      final after = FlutterError.onError;
+      FlutterError.onError = before;
+
+      expect(failure, isNotNull);
+      expect(after, same(before));
+    });
+
     testWidgets('waits for the app to settle', (tester) async {
       var done = false;
 
@@ -216,6 +237,28 @@ void main() {
       await contextFor(tester).shot('home', settle: false);
 
       expect(capture.events, ['take home']);
+    });
+
+    testWidgets('fails after 10 seconds on a screen that never settles', (
+      tester,
+    ) async {
+      await tester.pumpWidget(const _Animation(endless: true));
+      final start = tester.binding.clock.now();
+
+      TestFailure? failure;
+      try {
+        await contextFor(tester).shot('busy_screen');
+      } on TestFailure catch (error) {
+        failure = error;
+      }
+      final waited = tester.binding.clock.now().difference(start);
+
+      expect(
+        failure?.message,
+        allOf(contains('busy_screen'), contains('settle: false')),
+      );
+      expect(waited.inSeconds, inInclusiveRange(10, 11));
+      expect(capture.events, isEmpty);
     });
 
     testWidgets('captures a name once per test', (tester) async {

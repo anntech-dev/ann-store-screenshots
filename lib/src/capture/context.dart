@@ -23,6 +23,7 @@ class AnnTestContext {
   static final _validName = RegExp(r'^[A-Za-z0-9_-]+$');
   static const _frame = Duration(milliseconds: 200);
   static const _systemBarsAnimation = Duration(seconds: 1);
+  static const _settleLimit = Duration(seconds: 10);
   static const _captureLimit = Duration(seconds: 30);
 
   final WidgetTester tester;
@@ -41,11 +42,16 @@ class AnnTestContext {
   }) async {
     final onError = FlutterError.onError;
     WidgetsApp.debugAllowBannerOverride = false;
-    await start();
-    // Restored twice: an app may also replace the handler while it settles.
-    FlutterError.onError = onError;
-    await tester.pumpAndSettle(_frame);
-    FlutterError.onError = onError;
+    // Restored also after a failure: the app's handler would swallow it and
+    // leave the test hanging.
+    try {
+      await start();
+      // Restored twice: an app may also replace the handler while it settles.
+      FlutterError.onError = onError;
+      await tester.pumpAndSettle(_frame);
+    } finally {
+      FlutterError.onError = onError;
+    }
 
     // After the start, which may set a system UI mode of its own.
     if (fullScreen && defaultTargetPlatform == TargetPlatform.android) {
@@ -58,7 +64,8 @@ class AnnTestContext {
 
   /// Takes the screenshot [name], once per test.
   ///
-  /// Pass `settle: false` for a screen that never stops animating.
+  /// The screen has 10 seconds to settle. Pass `settle: false` for a screen that
+  /// never stops animating.
   Future<void> shot(String name, {bool settle = true}) async {
     if (!_validName.hasMatch(name)) {
       fail(
@@ -67,7 +74,7 @@ class AnnTestContext {
     }
     if (!_taken.add(name)) return;
 
-    if (settle) await tester.pumpAndSettle(_frame);
+    if (settle) await _settle(name);
     // Android never completes a capture when no frame was drawn since the last.
     tester.binding.scheduleFrame();
     await tester.pump(_frame);
@@ -81,5 +88,21 @@ class AnnTestContext {
             '${_captureLimit.inSeconds} seconds',
           ),
         );
+  }
+
+  Future<void> _settle(String name) async {
+    try {
+      await tester.pumpAndSettle(
+        _frame,
+        EnginePhase.sendSemanticsUpdate,
+        _settleLimit,
+      );
+    } on FlutterError {
+      fail(
+        'Screenshot "$name": the screen did not settle within '
+        '${_settleLimit.inSeconds} seconds. Pass settle: false for a screen '
+        'that never stops animating.',
+      );
+    }
   }
 }
