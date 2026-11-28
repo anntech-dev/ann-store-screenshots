@@ -10,6 +10,7 @@ __pycache__/
 
 # Development files that are not part of the package
 CLAUDE.md
+CONTRIBUTING.md
 Makefile
 docs/
 tools/

@@ -68,8 +68,10 @@ Bug fixes and small configuration changes need no plan.
 
 ## Branches and commits
 
-- Documentation-only changes go on `main`.
-- Code changes go on `plan/NNN-short-title` and merge through a pull request.
+- Never push to `main`. Every change, documentation included, goes on a branch and merges through a
+  pull request that a code owner approves.
+- Name a branch `plan/NNN-short-title` for planned work, and otherwise `fix/`, `docs/` or `chore/`
+  followed by a short title.
 - Commit, push or open a pull request only when the developer asks.
 - Run `make setup` once to install the pre-commit hook. If hooks do not run, run `make check`
   before preparing a commit.

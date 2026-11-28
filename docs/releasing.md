@@ -12,7 +12,7 @@ works.
 1. Set the version (`X.Y.Z`) in `pubspec.yaml`.
 2. Add `## X.Y.Z` to `CHANGELOG.md`.
 3. Update the install snippet in `README.md`.
-4. Merge to `main` and push.
+4. Merge these changes into `main` through a pull request, then update your local `main`.
 5. Check the release without publishing:
 
    ```bash
@@ -47,6 +47,6 @@ On `https://pub.dev/packages/ann_store_screenshots/admin`, available after the f
 
 | What happened | What to do |
 |---|---|
-| A check or the upload failed | Fix the cause on `main` and run `make publish` again |
+| A check or the upload failed | Fix the cause, through a pull request if files change, and run `make publish` again |
 | Published, but the tag was not pushed | Create it on the published commit with `git tag -a vX.Y.Z` and push it |
 | A wrong version was published | Retract it within seven days, or release a higher one |
