@@ -1,9 +1,10 @@
 # Releasing to pub.dev
 
-The [Test and publish workflow](../.github/workflows/publish.yml) releases the package. On every push
-to `main` it runs the tests, and when they pass and the version in `pubspec.yaml` is not on pub.dev
-yet, it publishes it. **Merging a version change is the release**
-([ADR-003](02-decisions/003-publishing-workflow.md)).
+The [Test and publish workflow](../.github/workflows/publish.yml) releases the package. It tests every
+push to `main`. It also publishes when the tests pass, the push changed `pubspec.yaml` and the version
+there is not on pub.dev yet. **Merging a version change is the release**
+([ADR-003](02-decisions/003-publishing-workflow.md),
+[ADR-004](02-decisions/004-release-on-pubspec-change.md)).
 
 A published version cannot be deleted. It can only be retracted, within seven days.
 
@@ -55,7 +56,7 @@ On `https://pub.dev/packages/ann_store_screenshots/admin`:
 
 | What happened | What to do |
 |---|---|
-| A check failed | Fix it through a pull request; merging runs the workflow again |
+| A check failed | Fix it through a pull request. If that does not change `pubspec.yaml`, then run **Test and publish** on `main` from the Actions tab |
 | Signing in failed, or the publish job timed out | Renew the secret, then run **Test and publish** on `main` from the Actions tab |
 | Published, but the tag job failed | Use **Re-run failed jobs** on that run |
 | A wrong version was published | Retract it within seven days, or release a higher one |
