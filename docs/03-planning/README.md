@@ -19,5 +19,5 @@ and the relevant files in [`../01-requirements/`](../01-requirements/README.md).
 | Document | Status |
 |---|---|
 | [Planning: 001 — First release](features/001-first-release.md) | `plan:complete` |
-| [Planning: 002 — Apple TV screenshots](features/002-apple-tv.md) | `plan:active` |
+| [Planning: 002 — Apple TV screenshots](features/002-apple-tv.md) | `plan:complete` |
 <!-- index:end -->

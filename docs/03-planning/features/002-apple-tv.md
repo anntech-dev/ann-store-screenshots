@@ -1,5 +1,5 @@
 ---
-status: plan:active
+status: plan:complete
 feature: Screenshots on Apple TV (tvOS)
 ---
 
@@ -7,10 +7,10 @@ feature: Screenshots on Apple TV (tvOS)
 
 | | |
 |---|---|
-| **Status** | `plan:active` |
+| **Status** | `plan:complete` |
 | **Requirements** | [CAPT](../../01-requirements/001-capture.md): REQ-CAPT-00060 (new) |
 | **GitHub Issue** | [DEF-006](https://github.com/anntech-dev/ann-store-screenshots/issues/6) |
-| **Last updated** | 2026-11-28 |
+| **Last updated** | 2026-11-29 |
 
 ## Plan basis
 
@@ -82,6 +82,14 @@ REQ-CAPT-00060 and the issue's acceptance criteria were compared with the code, 
 No gap in the code was found. A publish dry run on the changed files lists no problem besides
 uncommitted files, and a 46 KB archive.
 
+## STEP-10 results (2026-11-29)
+
+- [Pull request 7](https://github.com/anntech-dev/ann-store-screenshots/pull/7) was approved by a code
+  owner and merged.
+- 0.2.0 was published to [pub.dev](https://pub.dev/packages/ann_store_screenshots) by the workflow of
+  [ADR-003](../../02-decisions/003-publishing-workflow.md), added after that merge, and tagged
+  `v0.2.0` on commit `1219054`. This meets criterion 7 of the issue.
+
 ## Approach
 
 A second `ScreenCapture`, chosen in `annIntegrationTests` when the operating system is `tvos`. It
@@ -132,7 +140,7 @@ STEP-07  User guide review: installation, usage, platforms, native views, README
 STEP-08  Version 0.2.0, changelog, README install snippet ✅ Implemented
 STEP-09  make check ✅ Implemented
 ⏸ GATE   Developer reviews the Apple TV screenshots ✅ Approved (2026-11-28)
-STEP-10  Pull request, approved by a code owner; v0.2.0 is then published by the workflow of ADR-003
+STEP-10  Pull request, approved by a code owner; v0.2.0 is then published by the workflow of ADR-003 ✅ Implemented
 ```
 
 ## Breaking changes

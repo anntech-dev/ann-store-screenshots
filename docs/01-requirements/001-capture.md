@@ -1,5 +1,5 @@
 ---
-status: req:approved
+status: req:stable
 ---
 
 # Starting the app and capturing
@@ -7,9 +7,9 @@ status: req:approved
 | Field | Value |
 |---|---|
 | **Module** | `CAPT` |
-| **Status** | `req:approved` |
+| **Status** | `req:stable` |
 | **REQ range** | REQ-CAPT-00010 → REQ-CAPT-00060 |
-| **Last updated** | 2026-11-28 |
+| **Last updated** | 2026-11-29 |
 | **Addressed by** | [Plan 001](../03-planning/features/001-first-release.md), [Plan 002](../03-planning/features/002-apple-tv.md) |
 | **GitHub issue** | [DEF-001](https://github.com/anntech-dev/ann-store-screenshots/issues/1), [DEF-006](https://github.com/anntech-dev/ann-store-screenshots/issues/6) |
 
