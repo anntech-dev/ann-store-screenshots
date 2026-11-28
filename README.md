@@ -57,6 +57,11 @@ covers the folder setting, waiting for screens, animations, Android system bars 
 The [example app](https://github.com/anntech-dev/ann-store-screenshots/tree/main/example) is a complete
 project.
 
+## Contributing
+
+Fixes and suggestions are welcome. See the
+[contributing guide](https://github.com/anntech-dev/ann-store-screenshots/blob/main/CONTRIBUTING.md).
+
 ## Development
 
 ```bash
