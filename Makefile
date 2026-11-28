@@ -33,7 +33,7 @@ publish-check:
 	fi
 
 # Whether the version is ready to release. Publishing itself is done only by
-# .github/workflows/publish.yml, when the version reaches main.
+# .github/workflows/publish.yml, after the tests, when the version reaches main.
 release-check:
 	@echo "$(VERSION)" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$$' \
 		|| { echo "Version $(VERSION) is not a release version (X.Y.Z)"; exit 1; }
