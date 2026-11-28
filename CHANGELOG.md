@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.0
+
+- Screenshots on Apple TV, with `flutter-tvos`. Native views are not part of these screenshots, and a
+  debug build is needed.
+- Android and iOS capture screenshots as before.
+
 ## 0.1.0
 
 First release, for Android and iOS.

@@ -12,6 +12,13 @@ flutter drive --driver=test_driver/integration_test_driver.dart --target=integra
 
 Set `ANN_SCREENSHOT_DIR` to save them somewhere else.
 
+On an Apple TV simulator, use [`flutter-tvos`](https://github.com/fluttertv/flutter-tvos). The
+`tvos/` folder is in the repository and not in the published package.
+
+```bash
+flutter-tvos drive --driver=test_driver/integration_test_driver.dart --target=integration_test/app_test.dart --dart-define=flavor=free -d DEVICE_ID
+```
+
 Run the same test without saving anything:
 
 ```bash

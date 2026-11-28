@@ -1,8 +1,11 @@
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 
 import 'binding_capture.dart';
 import 'context.dart';
+import 'layer_capture.dart';
 
 typedef AnnTest = Future<void> Function(AnnTestContext ann);
 
@@ -23,11 +26,23 @@ void annIntegrationTests(Map<String, AnnTest> tests) {
       AnnTestContext(
         tester: tester,
         flavor: flavor,
-        capture: BindingCapture(binding),
+        capture: captureFor(Platform.operatingSystem, binding),
       ),
     );
   });
 }
+
+/// How screenshots are taken on [operatingSystem]. Apple TV reports itself as
+/// iOS to Flutter, so only the system's name tells the two apart.
+ScreenCapture captureFor(
+  String operatingSystem,
+  IntegrationTestWidgetsFlutterBinding binding,
+) => operatingSystem == 'tvos'
+    ? LayerCapture(
+        view: () => binding.renderViews.first,
+        report: () => binding.reportData ??= <String, dynamic>{},
+      )
+    : BindingCapture(binding);
 
 AnnTest selectTest(Map<String, AnnTest> tests, String flavor) {
   final known = tests.keys.join(', ');
