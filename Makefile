@@ -55,7 +55,8 @@ release-check:
 	@$(MAKE) check publish-check
 
 # pub asks for confirmation. Cancelling or failing stops here, so no tag is made.
+# dart, not flutter: flutter pub publish may not pass the answer on to pub.
 publish: release-check
-	flutter pub publish
+	dart pub publish
 	git tag -a $(TAG) -m "$(PACKAGE) $(VERSION)"
 	git push origin $(TAG)

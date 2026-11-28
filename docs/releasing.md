@@ -25,9 +25,12 @@ works.
    make publish
    ```
 
-   This repeats the checks, then runs `flutter pub publish`, which lists the files and asks for
+   This repeats the checks, then runs `dart pub publish`, which lists the files and asks for
    confirmation. Answer `n` to stop: nothing is published or tagged. After a successful upload it
    pushes the tag `vX.Y.Z`.
+
+   Use `dart pub publish`, not `flutter pub publish`: with Flutter 3.50.1 the latter does not receive
+   the answer and waits forever.
 
 The checks cover the version, the changelog, a clean `main` equal to `origin/main`, an unused tag,
 the tests and a pub.dev dry run.
