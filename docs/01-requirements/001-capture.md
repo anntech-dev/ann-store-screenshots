@@ -1,5 +1,5 @@
 ---
-status: req:change
+status: req:stable
 ---
 
 # Starting the app and capturing
@@ -7,7 +7,7 @@ status: req:change
 | Field | Value |
 |---|---|
 | **Module** | `CAPT` |
-| **Status** | `req:change` |
+| **Status** | `req:stable` |
 | **REQ range** | REQ-CAPT-00010 → REQ-CAPT-00070 |
 | **Last updated** | 2026-11-29 |
 | **Addressed by** | [Plan 001](../03-planning/features/001-first-release.md), [Plan 002](../03-planning/features/002-apple-tv.md), [Plan 003](../03-planning/features/003-startapp-without-settling.md), [Plan 004](../03-planning/features/004-keep-system-bars-hidden.md) |
