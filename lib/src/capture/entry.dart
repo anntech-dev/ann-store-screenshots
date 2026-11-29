@@ -15,6 +15,11 @@ typedef AnnTest = Future<void> Function(AnnTestContext ann);
 /// The test is described by the `testcase_name` dart-define, or by the flavor.
 void annIntegrationTests(Map<String, AnnTest> tests) {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+  // A test fails when it ends with more semantics handles than it started with,
+  // and Flutter takes one when the platform turns semantics on. An Apple
+  // simulator does so as the app appears, which can be after the test has
+  // started, so semantics is held on from before the test.
+  binding.platformDispatcher.semanticsEnabledTestValue = true;
   const flavor = String.fromEnvironment('flavor');
   const testCaseName = String.fromEnvironment('testcase_name');
 

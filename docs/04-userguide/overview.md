@@ -17,7 +17,7 @@ Add the package to the app's `pubspec.yaml`:
 
 ```yaml
 dev_dependencies:
-  ann_store_screenshots: ^0.4.0
+  ann_store_screenshots: ^0.4.1
   flutter_test:
     sdk: flutter
 ```
@@ -29,7 +29,7 @@ dev_dependencies:
   ann_store_screenshots:
     git:
       url: https://github.com/anntech-dev/ann-store-screenshots.git
-      ref: v0.4.0
+      ref: v0.4.1
   flutter_test:
     sdk: flutter
 ```
@@ -209,6 +209,15 @@ await ann.tester.pumpUntilFound(
 );
 ```
 
+### Semantics
+
+During a test, Flutter reports semantics as on, on every platform:
+`WidgetsBinding.instance.platformDispatcher.semanticsEnabled` is true, also with no screen reader. An
+app that behaves differently with semantics on does so in the test.
+
+This keeps a test from failing when the platform turns semantics on while it runs, which an iOS or
+Apple TV simulator does as the app appears, and Android does when UI automation connects.
+
 ## The saved files
 
 - 24-bit PNG: 8 bits per channel, without transparency.
@@ -256,6 +265,7 @@ driver on the computer.
 | `Screenshot "..." did not complete within 30 seconds` | The device did not return the capture; run again |
 | Android: a screenshot is smaller than the screen | `fullScreen: false` is set, or native code shows the system bars |
 | `there is no rendered layer` | Apple TV: use a debug build, not profile or release |
+| `A SemanticsHandle was active at the end of the test` | The app or the test calls `ensureSemantics` and does not dispose the handle. Before 0.4.1 it also appeared at random on simulators |
 | A run prints nothing for a long time | This happened once on each platform and a repeat passed. In automated runs, set a time limit |
 
 A complete app is in the
