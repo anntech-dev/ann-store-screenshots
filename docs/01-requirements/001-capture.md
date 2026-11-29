@@ -1,5 +1,5 @@
 ---
-status: req:stable
+status: req:change
 ---
 
 # Starting the app and capturing
@@ -7,11 +7,11 @@ status: req:stable
 | Field | Value |
 |---|---|
 | **Module** | `CAPT` |
-| **Status** | `req:stable` |
-| **REQ range** | REQ-CAPT-00010 → REQ-CAPT-00060 |
+| **Status** | `req:change` |
+| **REQ range** | REQ-CAPT-00010 → REQ-CAPT-00070 |
 | **Last updated** | 2026-11-29 |
 | **Addressed by** | [Plan 001](../03-planning/features/001-first-release.md), [Plan 002](../03-planning/features/002-apple-tv.md), [Plan 003](../03-planning/features/003-startapp-without-settling.md), [Plan 004](../03-planning/features/004-keep-system-bars-hidden.md) |
-| **GitHub issue** | [DEF-001](https://github.com/anntech-dev/ann-store-screenshots/issues/1), [DEF-006](https://github.com/anntech-dev/ann-store-screenshots/issues/6), [DEF-011](https://github.com/anntech-dev/ann-store-screenshots/issues/11), [DEF-012](https://github.com/anntech-dev/ann-store-screenshots/issues/12) |
+| **GitHub issue** | [DEF-001](https://github.com/anntech-dev/ann-store-screenshots/issues/1), [DEF-006](https://github.com/anntech-dev/ann-store-screenshots/issues/6), [DEF-011](https://github.com/anntech-dev/ann-store-screenshots/issues/11), [DEF-012](https://github.com/anntech-dev/ann-store-screenshots/issues/12), [DEF-016](https://github.com/anntech-dev/ann-store-screenshots/issues/16) |
 
 ## Why
 
@@ -74,3 +74,11 @@ On Apple TV (tvOS), where `integration_test` cannot capture the screen, `shot` c
 draws, at the screen's physical size, and hands it to the driver like any other screenshot. Native
 views are not part of the image. When the screen cannot be captured, the test fails with a message
 that names the screenshot and says why. Capture on Android and iOS does not change.
+
+## REQ-CAPT-00070: Semantics turned on during a test
+
+A test started with `annIntegrationTests` does not fail because the platform turns semantics on after
+the test has started, as an Apple simulator does while the app appears. For this, Flutter reports
+semantics as on from before the test, on every platform, to the app too:
+`WidgetsBinding.instance.platformDispatcher.semanticsEnabled` is true. A semantics handle that the
+app or the test takes and does not dispose still fails the test.

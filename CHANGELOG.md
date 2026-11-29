@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.1
+
+- A test no longer fails at random with `A SemanticsHandle was active at the end of the test`. It
+  happened on iOS and Apple TV simulators, and on Android when UI automation connected during a test.
+- **Behaviour change:** during a test, semantics is reported as on, on every platform:
+  `WidgetsBinding.instance.platformDispatcher.semanticsEnabled` is true.
+
 ## 0.4.0
 
 - On Android the system bars stay hidden until the test ends, so that every screenshot has the size
