@@ -3,7 +3,13 @@
 
 set -euo pipefail
 
-make format-check analyze test
+# Flutter runs git in its own checkout. In a worktree, git hands this hook a
+# GIT_DIR that would send those commands to this repository. The subshell keeps
+# the variables for the git add below.
+(
+  unset $(git rev-parse --local-env-vars)
+  make format-check analyze test
+)
 make sync-docs-status
 
 git add \
