@@ -11,7 +11,7 @@ Integration test and store screenshot helpers for Flutter apps, on Android, iOS 
 
 ```yaml
 dev_dependencies:
-  ann_store_screenshots: ^0.2.0
+  ann_store_screenshots: ^0.3.0
   flutter_test:
     sdk: flutter
 ```
@@ -57,7 +57,7 @@ On Apple TV, run the same commands with
 not part of Apple TV screenshots.
 
 The [user guide](https://github.com/anntech-dev/ann-store-screenshots/blob/main/docs/04-userguide/overview.md)
-covers the folder setting, waiting for screens, animations, Android system bars, Apple TV and common
+covers the folder setting, waiting for screens, endless animations, Android system bars, Apple TV and common
 problems.
 The [example app](https://github.com/anntech-dev/ann-store-screenshots/tree/main/example) is a complete
 project.

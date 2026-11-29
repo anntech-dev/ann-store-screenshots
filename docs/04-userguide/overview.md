@@ -17,7 +17,7 @@ Add the package to the app's `pubspec.yaml`:
 
 ```yaml
 dev_dependencies:
-  ann_store_screenshots: ^0.2.0
+  ann_store_screenshots: ^0.3.0
   flutter_test:
     sdk: flutter
 ```
@@ -29,7 +29,7 @@ dev_dependencies:
   ann_store_screenshots:
     git:
       url: https://github.com/anntech-dev/ann-store-screenshots.git
-      ref: v0.2.0
+      ref: v0.3.0
   flutter_test:
     sdk: flutter
 ```
@@ -141,11 +141,28 @@ waits for something before `runApp`, declare it as `Future<void> main() async`.
 - hides the debug banner;
 - restores Flutter's error handler if the app replaces it while starting, so that test failures are
   still reported;
-- waits until the screen stops changing;
+- waits up to 60 seconds for the screen to stop changing, and fails if it does not;
 - on Android, hides the status and navigation bars, so that a screenshot has the size of the screen.
 
-**The first screen must stop animating.** With an endless animation, such as a loading indicator
-that never goes away, `startApp` fails, and only after about 10 minutes.
+#### A first screen that never stops animating
+
+A loading indicator, a looping illustration or a live advertisement can keep the first screen
+changing for ever. Pass `settle: false`, then wait for what the test needs:
+
+```dart
+await ann.startApp(app.main, settle: false);
+await ann.tester.pumpUntilFound(find.text('Welcome'));
+await ann.shot('01_home', settle: false);
+```
+
+`startApp` then draws frames for 2 seconds instead of waiting for the screen to stop changing. Wait
+for a widget before each screenshot, or it may show a screen that is still loading. Every `shot` of an
+animating screen needs `settle: false` too.
+
+With `settle: false`, an app that replaces Flutter's error handler more than 2 seconds after it starts
+is not covered: set the handler in the start function.
+
+#### Android system bars
 
 On Android the app is laid out without system bar padding while the bars are hidden. Check content
 near the edges of the screen. To keep the app's own system UI mode, use:
@@ -206,7 +223,7 @@ The package does not check store rules for sizes or counts, and does not arrange
 | `AnnTest` | the type of a test function: `Future<void> Function(AnnTestContext ann)` |
 | `AnnTestContext.tester` | the `WidgetTester` |
 | `AnnTestContext.flavor` | the flavor name |
-| `AnnTestContext.startApp(start, {fullScreen = true})` | starts the app and prepares capture |
+| `AnnTestContext.startApp(start, {fullScreen = true, settle = true})` | starts the app and prepares capture |
 | `AnnTestContext.shot(name, {settle = true})` | takes a screenshot |
 | `WidgetTester.pumpUntilFound(finder, {timeout})` | waits until the finder matches |
 
@@ -226,7 +243,8 @@ driver on the computer.
 | `No flavor` or `Unknown flavor` | Pass `--dart-define=flavor=<name>` with a name from the map |
 | `Call convertFlutterSurfaceToImage() before taking a screenshot` | Android: call `startApp` before `shot` |
 | `the screen did not settle within 10 seconds` | Pass `settle: false` to that `shot` |
-| `pumpAndSettle timed out` | The screen kept animating in `startApp` or in the test's own `pumpAndSettle`; use `pumpUntilFound` in the test |
+| `startApp: the app did not settle within 60 seconds` | Pass `settle: false` to `startApp`, and wait for what the test needs |
+| `pumpAndSettle timed out` | The screen kept animating in the test's own `pumpAndSettle`; use `pumpUntilFound` |
 | `Screenshot "..." did not complete within 30 seconds` | The device did not return the capture; run again |
 | `there is no rendered layer` | Apple TV: use a debug build, not profile or release |
 | A run prints nothing for a long time | This happened once on each platform and a repeat passed. In automated runs, set a time limit |

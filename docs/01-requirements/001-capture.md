@@ -1,5 +1,5 @@
 ---
-status: req:stable
+status: req:approved
 ---
 
 # Starting the app and capturing
@@ -7,11 +7,11 @@ status: req:stable
 | Field | Value |
 |---|---|
 | **Module** | `CAPT` |
-| **Status** | `req:stable` |
+| **Status** | `req:approved` |
 | **REQ range** | REQ-CAPT-00010 → REQ-CAPT-00060 |
 | **Last updated** | 2026-11-29 |
-| **Addressed by** | [Plan 001](../03-planning/features/001-first-release.md), [Plan 002](../03-planning/features/002-apple-tv.md) |
-| **GitHub issue** | [DEF-001](https://github.com/anntech-dev/ann-store-screenshots/issues/1), [DEF-006](https://github.com/anntech-dev/ann-store-screenshots/issues/6) |
+| **Addressed by** | [Plan 001](../03-planning/features/001-first-release.md), [Plan 002](../03-planning/features/002-apple-tv.md), [Plan 003](../03-planning/features/003-startapp-without-settling.md) |
+| **GitHub issue** | [DEF-001](https://github.com/anntech-dev/ann-store-screenshots/issues/1), [DEF-006](https://github.com/anntech-dev/ann-store-screenshots/issues/6), [DEF-011](https://github.com/anntech-dev/ann-store-screenshots/issues/11) |
 
 ## Why
 
@@ -36,6 +36,12 @@ before the start, waits for the app to settle and prepares screenshot capture:
 - the debug banner is hidden;
 - on Android the Flutter surface is converted to an image, and the app covers the whole screen, so a
   capture has the screen's size. A parameter keeps the app's system UI mode instead.
+
+Each time `startApp` waits for the app to settle, it waits at most 60 seconds. When the app has not
+settled by then, the test fails with a message that says so and names the parameter below. A caller
+can ask `startApp` not to wait for the app to settle, for a first screen that never stops animating.
+It then draws frames for 2 seconds instead, and the test waits for what it needs. In both cases
+`FlutterError.onError` has its value from before the start when `startApp` returns or fails.
 
 ## REQ-CAPT-00030: Taking a screenshot
 

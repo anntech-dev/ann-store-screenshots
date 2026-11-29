@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0
+
+- `startApp` takes `settle: false` for a first screen that never stops animating.
+- **Behaviour change:** `startApp` now fails after 60 seconds when the app does not settle, instead
+  of after 10 minutes.
+
 ## 0.2.0
 
 - Screenshots on Apple TV, with `flutter-tvos`. Native views are not part of these screenshots, and a
