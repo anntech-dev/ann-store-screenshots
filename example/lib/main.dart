@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 const _flavor = String.fromEnvironment('flavor', defaultValue: 'free');
@@ -33,33 +34,50 @@ class _ScreensState extends State<_Screens> {
   void open(_Screen next) => setState(() => screen = next);
 
   @override
-  Widget build(BuildContext context) => ColoredBox(
-    color: _white,
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        const _Bar(top: true, child: Text('Example: $_flavor', style: _onBlue)),
-        Expanded(
-          child: Center(
-            child: switch (screen) {
-              _Screen.home => const Text('Home'),
-              _Screen.list => Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [for (var i = 1; i <= 5; i++) Text('Item $i')],
-              ),
-              _Screen.busy => const _Spinner(key: Key('busy')),
-            },
+  Widget build(BuildContext context) {
+    // The bars flavor stands for an app that asks for the system bars whenever
+    // it builds a screen.
+    if (_flavor == 'bars') {
+      SystemChrome.setEnabledSystemUIMode(
+        SystemUiMode.manual,
+        overlays: SystemUiOverlay.values,
+      );
+    }
+    return ColoredBox(
+      color: _white,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const _Bar(
+            top: true,
+            child: Text('Example: $_flavor', style: _onBlue),
           ),
-        ),
-        _Bar(
-          top: false,
-          child: screen == _Screen.home
-              ? _Button('open-list', 'Show list', () => open(_Screen.list))
-              : _Button('open-busy', 'Show activity', () => open(_Screen.busy)),
-        ),
-      ],
-    ),
-  );
+          Expanded(
+            child: Center(
+              child: switch (screen) {
+                _Screen.home => const Text('Home'),
+                _Screen.list => Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [for (var i = 1; i <= 5; i++) Text('Item $i')],
+                ),
+                _Screen.busy => const _Spinner(key: Key('busy')),
+              },
+            ),
+          ),
+          _Bar(
+            top: false,
+            child: screen == _Screen.home
+                ? _Button('open-list', 'Show list', () => open(_Screen.list))
+                : _Button(
+                    'open-busy',
+                    'Show activity',
+                    () => open(_Screen.busy),
+                  ),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 const _onBlue = TextStyle(color: _white);

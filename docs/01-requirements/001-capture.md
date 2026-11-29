@@ -10,8 +10,8 @@ status: req:approved
 | **Status** | `req:approved` |
 | **REQ range** | REQ-CAPT-00010 → REQ-CAPT-00060 |
 | **Last updated** | 2026-11-29 |
-| **Addressed by** | [Plan 001](../03-planning/features/001-first-release.md), [Plan 002](../03-planning/features/002-apple-tv.md), [Plan 003](../03-planning/features/003-startapp-without-settling.md) |
-| **GitHub issue** | [DEF-001](https://github.com/anntech-dev/ann-store-screenshots/issues/1), [DEF-006](https://github.com/anntech-dev/ann-store-screenshots/issues/6), [DEF-011](https://github.com/anntech-dev/ann-store-screenshots/issues/11) |
+| **Addressed by** | [Plan 001](../03-planning/features/001-first-release.md), [Plan 002](../03-planning/features/002-apple-tv.md), [Plan 003](../03-planning/features/003-startapp-without-settling.md), [Plan 004](../03-planning/features/004-keep-system-bars-hidden.md) |
+| **GitHub issue** | [DEF-001](https://github.com/anntech-dev/ann-store-screenshots/issues/1), [DEF-006](https://github.com/anntech-dev/ann-store-screenshots/issues/6), [DEF-011](https://github.com/anntech-dev/ann-store-screenshots/issues/11), [DEF-012](https://github.com/anntech-dev/ann-store-screenshots/issues/12) |
 
 ## Why
 
@@ -36,6 +36,12 @@ before the start, waits for the app to settle and prepares screenshot capture:
 - the debug banner is hidden;
 - on Android the Flutter surface is converted to an image, and the app covers the whole screen, so a
   capture has the screen's size. A parameter keeps the app's system UI mode instead.
+
+On Android the app covers the whole screen from `startApp` until the test ends: later requests from
+the app or the test to change which system bars are shown have no effect. Other requests to the
+platform behave as before, also those a test answers itself, and nothing the package replaces stays
+replaced after the test. With the parameter that keeps the app's system UI mode, the requests take
+effect. Changes made by native code are not covered.
 
 Each time `startApp` waits for the app to settle, it waits at most 60 seconds. When the app has not
 settled by then, the test fails with a message that says so and names the parameter below. A caller

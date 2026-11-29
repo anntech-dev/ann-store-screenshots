@@ -71,6 +71,7 @@ class _AnimationState extends State<_Animation>
 void main() {
   late _FakeCapture capture;
   late List<Object?> systemUiModes;
+  late List<String> platformCalls;
 
   void handlePlatformCalls(Future<Object?> Function(MethodCall)? handler) =>
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
@@ -81,7 +82,9 @@ void main() {
     TestWidgetsFlutterBinding.ensureInitialized();
     capture = _FakeCapture();
     systemUiModes = [];
+    platformCalls = [];
     handlePlatformCalls((call) async {
+      platformCalls.add(call.method);
       if (call.method == 'SystemChrome.setEnabledSystemUIMode') {
         systemUiModes.add(call.arguments);
       }
@@ -285,6 +288,113 @@ void main() {
       await contextFor(tester).startApp(() {});
 
       expect(systemUiModes, isEmpty);
+    }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
+  });
+
+  group('REQ-CAPT-00020: keeping the system bars hidden', () {
+    // Every way to ask for system bars, as an app or a test would.
+    Future<void> askForSystemBars() async {
+      await SystemChrome.setEnabledSystemUIMode(
+        SystemUiMode.manual,
+        overlays: SystemUiOverlay.values,
+      );
+      for (final mode in SystemUiMode.values) {
+        if (mode == SystemUiMode.manual) continue;
+        await SystemChrome.setEnabledSystemUIMode(mode);
+      }
+    }
+
+    testWidgets('on Android ignores later requests', (tester) async {
+      await contextFor(tester).startApp(() {});
+      platformCalls.clear();
+
+      await askForSystemBars();
+
+      expect(platformCalls, isEmpty);
+    }, variant: TargetPlatformVariant.only(TargetPlatform.android));
+
+    testWidgets('ignores them already while preparing', (tester) async {
+      capture.onPrepare = askForSystemBars;
+
+      await contextFor(tester).startApp(() {});
+
+      expect(systemUiModes, ['SystemUiMode.immersiveSticky']);
+      expect(platformCalls, ['SystemChrome.setEnabledSystemUIMode']);
+    }, variant: TargetPlatformVariant.only(TargetPlatform.android));
+
+    testWidgets('passes other platform requests on', (tester) async {
+      const other = MethodChannel('ann/other');
+      const unanswered = MethodChannel('ann/unanswered');
+      final messenger = tester.binding.defaultBinaryMessenger;
+      messenger.setMockMethodCallHandler(other, (call) async => call.method);
+      addTearDown(() => messenger.setMockMethodCallHandler(other, null));
+      await contextFor(tester).startApp(() {});
+      platformCalls.clear();
+
+      await Clipboard.setData(const ClipboardData(text: 'text'));
+      await SystemChrome.restoreSystemUIOverlays();
+
+      expect(platformCalls, [
+        'Clipboard.setData',
+        'SystemChrome.restoreSystemUIOverlays',
+      ]);
+      expect(await other.invokeMethod<String>('ping'), 'ping');
+      // Only the platform answers a channel without a mock, outside the fake
+      // zone of a widget test.
+      Object? answer;
+      await tester.runAsync(() async {
+        try {
+          await unanswered.invokeMethod<void>('ping');
+        } on MissingPluginException catch (error) {
+          answer = error;
+        }
+      });
+      expect(answer, isA<MissingPluginException>());
+    }, variant: TargetPlatformVariant.only(TargetPlatform.android));
+
+    testWidgets('keeps and restores a handler of all messages', (tester) async {
+      final messenger = tester.binding.defaultBinaryMessenger;
+      final seen = <String>[];
+      Future<ByteData?>? earlier(
+        String channel,
+        MessageHandler? handler,
+        ByteData? message,
+      ) {
+        seen.add(channel);
+        return handler?.call(message);
+      }
+
+      messenger.allMessagesHandler = earlier;
+      // Registered first, so it runs after what startApp registers.
+      addTearDown(() {
+        final left = messenger.allMessagesHandler;
+        messenger.allMessagesHandler = null;
+        expect(left, same(earlier));
+      });
+      await contextFor(tester).startApp(() {});
+      seen.clear();
+
+      await askForSystemBars();
+      await Clipboard.setData(const ClipboardData(text: 'text'));
+
+      expect(seen, [SystemChannels.platform.name]);
+      expect(messenger.allMessagesHandler, isNot(same(earlier)));
+    }, variant: TargetPlatformVariant.only(TargetPlatform.android));
+
+    testWidgets('lets requests through with fullScreen: false', (tester) async {
+      await contextFor(tester).startApp(() {}, fullScreen: false);
+
+      await askForSystemBars();
+
+      expect(platformCalls, hasLength(SystemUiMode.values.length));
+    }, variant: TargetPlatformVariant.only(TargetPlatform.android));
+
+    testWidgets('lets requests through on iOS', (tester) async {
+      await contextFor(tester).startApp(() {});
+
+      await askForSystemBars();
+
+      expect(platformCalls, hasLength(SystemUiMode.values.length));
     }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
   });
 

@@ -21,6 +21,11 @@ class AnnTestContext {
   });
 
   static final _validName = RegExp(r'^[A-Za-z0-9_-]+$');
+  static const _systemBarRequests = {
+    'SystemChrome.setEnabledSystemUIMode',
+    // What SystemUiMode.manual is sent as.
+    'SystemChrome.setEnabledSystemUIOverlays',
+  };
   static const _frame = Duration(milliseconds: 200);
   static const _systemBarsAnimation = Duration(seconds: 1);
   static const _startSettleLimit = Duration(seconds: 60);
@@ -38,7 +43,8 @@ class AnnTestContext {
   /// Starts the app and makes it ready for [shot].
   ///
   /// On Android the system bars are hidden so that a screenshot has the size of
-  /// the screen. Pass `fullScreen: false` to keep the app's system UI mode.
+  /// the screen, and later requests to change them are ignored until the test
+  /// ends. Pass `fullScreen: false` to keep the app's system UI mode.
   ///
   /// The app has 60 seconds to settle. Pass `settle: false` for a first screen
   /// that never stops animating: frames are then drawn for 2 seconds, and the
@@ -62,7 +68,12 @@ class AnnTestContext {
 
       // After the start, which may set a system UI mode of its own.
       if (fullScreen && defaultTargetPlatform == TargetPlatform.android) {
-        await SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
+        final hidden = SystemChrome.setEnabledSystemUIMode(
+          SystemUiMode.immersiveSticky,
+        );
+        // Once that request is sent, and before the app can send another.
+        _ignoreSystemBarRequests();
+        await hidden;
         await tester.pump(_systemBarsAnimation);
       }
       await capture.prepare();
@@ -98,6 +109,27 @@ class AnnTestContext {
             '${_captureLimit.inSeconds} seconds',
           ),
         );
+  }
+
+  /// Answers requests to change the system bars without passing them on, until
+  /// the test ends.
+  void _ignoreSystemBarRequests() {
+    final messenger = tester.binding.defaultBinaryMessenger;
+    final earlier = messenger.allMessagesHandler;
+    const platform = SystemChannels.platform;
+    // Sees every message, so that a mock a test set for a channel stays in use.
+    messenger.allMessagesHandler = (channel, mock, message) {
+      if (channel == platform.name &&
+          _systemBarRequests.contains(
+            platform.codec.decodeMethodCall(message).method,
+          )) {
+        return Future.value(platform.codec.encodeSuccessEnvelope(null));
+      }
+      if (earlier != null) return earlier(channel, mock, message);
+      if (mock != null) return mock(message);
+      return messenger.delegate.send(channel, message);
+    };
+    addTearDown(() => messenger.allMessagesHandler = earlier);
   }
 
   /// Waits until the app settles, or else draws frames for [unsettled].
