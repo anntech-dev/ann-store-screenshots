@@ -11,7 +11,7 @@ Integration test and store screenshot helpers for Flutter apps, on Android, iOS 
 
 ```yaml
 dev_dependencies:
-  ann_store_screenshots: ^0.3.0
+  ann_store_screenshots: ^0.4.0
   flutter_test:
     sdk: flutter
 ```

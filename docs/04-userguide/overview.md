@@ -7,9 +7,9 @@ and names the screenshots; the driver saves each one as a PNG file.
 
 - Flutter 3.32.0 or later. The package was tried with Flutter 3.50.1.
 - Android, iOS, or Apple TV with [`flutter-tvos`](https://github.com/fluttertv/flutter-tvos). It was
-  tried on an Android 14 emulator, an iOS 27 iPhone simulator, and tvOS 27 Apple TV 4K simulators at
-  1080p and 4K with `flutter-tvos` v3.50.1-tvos.1.13.0, all without a device window. Tablets, Android
-  TV, Android 15 or newer and real devices were not tried.
+  tried on Android 14 phone and tablet emulators, an iOS 27 iPhone simulator, and tvOS 27 Apple TV
+  4K simulators at 1080p and 4K with `flutter-tvos` v3.50.1-tvos.1.13.0, all without a device window.
+  Android TV, Android 15 or newer and real devices were not tried.
 
 ## Installation
 
@@ -17,7 +17,7 @@ Add the package to the app's `pubspec.yaml`:
 
 ```yaml
 dev_dependencies:
-  ann_store_screenshots: ^0.3.0
+  ann_store_screenshots: ^0.4.0
   flutter_test:
     sdk: flutter
 ```
@@ -29,7 +29,7 @@ dev_dependencies:
   ann_store_screenshots:
     git:
       url: https://github.com/anntech-dev/ann-store-screenshots.git
-      ref: v0.3.0
+      ref: v0.4.0
   flutter_test:
     sdk: flutter
 ```
@@ -142,7 +142,8 @@ waits for something before `runApp`, declare it as `Future<void> main() async`.
 - restores Flutter's error handler if the app replaces it while starting, so that test failures are
   still reported;
 - waits up to 60 seconds for the screen to stop changing, and fails if it does not;
-- on Android, hides the status and navigation bars, so that a screenshot has the size of the screen.
+- on Android, hides the status and navigation bars until the test ends, so that every screenshot has
+  the size of the screen.
 
 #### A first screen that never stops animating
 
@@ -165,14 +166,21 @@ is not covered: set the handler in the start function.
 #### Android system bars
 
 On Android the app is laid out without system bar padding while the bars are hidden. Check content
-near the edges of the screen. To keep the app's own system UI mode, use:
+near the edges of the screen.
+
+The bars stay hidden until the test ends. A request to change them, from the app or the test, through
+`SystemChrome.setEnabledSystemUIMode`, then has no effect, even when the app makes it at every
+rebuild. Native code that shows the bars is not covered. A test that sets the binary messenger's
+`allMessagesHandler` after `startApp` has to pass messages on to the earlier handler, or the bars can
+come back.
+
+To keep the app's own system UI mode, and let those requests take effect, use:
 
 ```dart
 await ann.startApp(app.main, fullScreen: false);
 ```
 
-The screenshot then leaves out the area of the navigation bar. The same happens when the app changes
-the system UI mode itself after it has started.
+A screenshot then leaves out the area of a navigation bar that the app shows.
 
 ### Taking screenshots
 
@@ -246,6 +254,7 @@ driver on the computer.
 | `startApp: the app did not settle within 60 seconds` | Pass `settle: false` to `startApp`, and wait for what the test needs |
 | `pumpAndSettle timed out` | The screen kept animating in the test's own `pumpAndSettle`; use `pumpUntilFound` |
 | `Screenshot "..." did not complete within 30 seconds` | The device did not return the capture; run again |
+| Android: a screenshot is smaller than the screen | `fullScreen: false` is set, or native code shows the system bars |
 | `there is no rendered layer` | Apple TV: use a debug build, not profile or release |
 | A run prints nothing for a long time | This happened once on each platform and a repeat passed. In automated runs, set a time limit |
 

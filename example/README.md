@@ -11,7 +11,9 @@ flutter drive --driver=test_driver/integration_test_driver.dart --target=integra
 ```
 
 Set `ANN_SCREENSHOT_DIR` to save them somewhere else. With `--dart-define=flavor=busy` the app
-starts on a screen that never stops animating, and the test takes one screenshot of it.
+starts on a screen that never stops animating, and the test takes one screenshot of it. With
+`--dart-define=flavor=bars` the app asks for the Android system bars whenever it builds a screen,
+and the screenshots still have the size of the screen.
 
 On an Apple TV simulator, use [`flutter-tvos`](https://github.com/fluttertv/flutter-tvos). The
 `tvos/` folder is in the repository and not in the published package.

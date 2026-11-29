@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.0
+
+- On Android the system bars stay hidden until the test ends, so that every screenshot has the size
+  of the screen, also when the app asks for the bars again.
+- **Behaviour change:** after `startApp`, requests to change the system bars, from the app or the
+  test, have no effect. Pass `fullScreen: false` to let them take effect.
+
 ## 0.3.0
 
 - `startApp` takes `settle: false` for a first screen that never stops animating.

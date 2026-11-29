@@ -8,6 +8,7 @@ void main() => annIntegrationTests({
   'free': storeScreenshots,
   'paid': storeScreenshots,
   'busy': busyScreenshots,
+  'bars': storeScreenshots,
 });
 
 Future<void> storeScreenshots(AnnTestContext ann) async {
