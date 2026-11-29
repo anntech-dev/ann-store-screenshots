@@ -1,5 +1,5 @@
 ---
-status: plan:active
+status: plan:complete
 feature: Keep the Android system bars hidden for the whole test
 ---
 
@@ -7,7 +7,7 @@ feature: Keep the Android system bars hidden for the whole test
 
 | | |
 |---|---|
-| **Status** | `plan:active` |
+| **Status** | `plan:complete` |
 | **Requirements** | [CAPT](../../01-requirements/001-capture.md): REQ-CAPT-00020 (changed) |
 | **GitHub Issue** | [DEF-012](https://github.com/anntech-dev/ann-store-screenshots/issues/12) |
 | **Last updated** | 2026-11-29 |
@@ -74,6 +74,13 @@ Gap check: the requirement is covered by tests and by the runs above. The issue'
 met: other modes and `fullScreen: false` by widget tests and the probe, iPhone and Apple TV
 screenshots unchanged. No gap in the code was found.
 
+## STEP-10 results (2026-11-29)
+
+- [Pull request 14](https://github.com/anntech-dev/ann-store-screenshots/pull/14) was merged by an
+  administrator.
+- The [publish workflow](../../releasing.md) published 0.4.0 to
+  [pub.dev](https://pub.dev/packages/ann_store_screenshots) and tagged `v0.4.0` on commit `7057149`.
+
 ## Approach
 
 On Android with `fullScreen: true`, as soon as `startApp` has sent its own request to hide the bars,
@@ -131,7 +138,7 @@ STEP-07  User guide review: Android system bars, problems, README ✅ Implemente
 STEP-08  Version 0.4.0, changelog, README and user guide install snippets ✅ Implemented
 STEP-09  make check ✅ Implemented
 ⏸ GATE   Developer reviews the screenshots ✅ Approved (2026-11-29)
-STEP-10  Pull request; merging it publishes 0.4.0, so it is merged only when the developer asks for the release
+STEP-10  Pull request; merging it publishes 0.4.0, so it is merged only when the developer asks for the release ✅ Implemented
 ```
 
 ## Breaking changes
