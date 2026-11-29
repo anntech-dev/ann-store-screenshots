@@ -23,6 +23,9 @@ class AnnTestContext {
   static final _validName = RegExp(r'^[A-Za-z0-9_-]+$');
   static const _frame = Duration(milliseconds: 200);
   static const _systemBarsAnimation = Duration(seconds: 1);
+  static const _startSettleLimit = Duration(seconds: 60);
+  static const _unsettledStart = Duration(seconds: 2);
+  static const _step = Duration(milliseconds: 100);
   static const _settleLimit = Duration(seconds: 10);
   static const _captureLimit = Duration(seconds: 30);
 
@@ -36,9 +39,14 @@ class AnnTestContext {
   ///
   /// On Android the system bars are hidden so that a screenshot has the size of
   /// the screen. Pass `fullScreen: false` to keep the app's system UI mode.
+  ///
+  /// The app has 60 seconds to settle. Pass `settle: false` for a first screen
+  /// that never stops animating: frames are then drawn for 2 seconds, and the
+  /// test waits for what it needs.
   Future<void> startApp(
     FutureOr<void> Function() start, {
     bool fullScreen = true,
+    bool settle = true,
   }) async {
     final onError = FlutterError.onError;
     WidgetsApp.debugAllowBannerOverride = false;
@@ -46,20 +54,22 @@ class AnnTestContext {
     // leave the test hanging.
     try {
       await start();
-      // Restored twice: an app may also replace the handler while it settles.
+      // Restored here and at the end: an app may also replace the handler while
+      // it starts to draw.
       FlutterError.onError = onError;
-      await tester.pumpAndSettle(_frame);
+      await _waitForStart(settle, _unsettledStart);
+      FlutterError.onError = onError;
+
+      // After the start, which may set a system UI mode of its own.
+      if (fullScreen && defaultTargetPlatform == TargetPlatform.android) {
+        await SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
+        await tester.pump(_systemBarsAnimation);
+      }
+      await capture.prepare();
+      await _waitForStart(settle, _frame);
     } finally {
       FlutterError.onError = onError;
     }
-
-    // After the start, which may set a system UI mode of its own.
-    if (fullScreen && defaultTargetPlatform == TargetPlatform.android) {
-      await SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
-      await tester.pump(_systemBarsAnimation);
-    }
-    await capture.prepare();
-    await tester.pumpAndSettle(_frame);
   }
 
   /// Takes the screenshot [name], once per test.
@@ -88,6 +98,30 @@ class AnnTestContext {
             '${_captureLimit.inSeconds} seconds',
           ),
         );
+  }
+
+  /// Waits until the app settles, or else draws frames for [unsettled].
+  Future<void> _waitForStart(bool settle, Duration unsettled) async {
+    if (!settle) {
+      final end = tester.binding.clock.now().add(unsettled);
+      do {
+        await tester.pump(_step);
+      } while (tester.binding.clock.now().isBefore(end));
+      return;
+    }
+    try {
+      await tester.pumpAndSettle(
+        _frame,
+        EnginePhase.sendSemanticsUpdate,
+        _startSettleLimit,
+      );
+    } on FlutterError {
+      fail(
+        'startApp: the app did not settle within '
+        '${_startSettleLimit.inSeconds} seconds. Pass settle: false for a first '
+        'screen that never stops animating, and wait for what the test needs.',
+      );
+    }
   }
 
   Future<void> _settle(String name) async {

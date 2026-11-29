@@ -4,8 +4,11 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 // One entry per flavor, chosen with --dart-define=flavor=<name>.
-void main() =>
-    annIntegrationTests({'free': storeScreenshots, 'paid': storeScreenshots});
+void main() => annIntegrationTests({
+  'free': storeScreenshots,
+  'paid': storeScreenshots,
+  'busy': busyScreenshots,
+});
 
 Future<void> storeScreenshots(AnnTestContext ann) async {
   await ann.startApp(app.main);
@@ -19,4 +22,11 @@ Future<void> storeScreenshots(AnnTestContext ann) async {
   await ann.tester.pumpUntilFound(find.byKey(const Key('busy')));
   // The screen never settles, so capture a single frame.
   await ann.shot('03_activity', settle: false);
+}
+
+/// For a first screen that never stops animating.
+Future<void> busyScreenshots(AnnTestContext ann) async {
+  await ann.startApp(app.main, settle: false);
+  await ann.tester.pumpUntilFound(find.byKey(const Key('busy')));
+  await ann.shot('01_busy', settle: false);
 }

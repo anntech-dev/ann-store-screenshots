@@ -27,7 +27,8 @@ class _Screens extends StatefulWidget {
 }
 
 class _ScreensState extends State<_Screens> {
-  _Screen screen = _Screen.home;
+  // The busy flavor stands for an app whose first screen never stops animating.
+  _Screen screen = _flavor == 'busy' ? _Screen.busy : _Screen.home;
 
   void open(_Screen next) => setState(() => screen = next);
 

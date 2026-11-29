@@ -11,9 +11,13 @@ class _FakeCapture implements ScreenCapture {
   late final started = Completer<void>();
   bool hang = false;
   void Function()? onTake;
+  Future<void> Function()? onPrepare;
 
   @override
-  Future<void> prepare() async => events.add('prepare');
+  Future<void> prepare() async {
+    events.add('prepare');
+    await onPrepare?.call();
+  }
 
   @override
   Future<void> take(String name) {
@@ -163,6 +167,96 @@ void main() {
       );
 
       expect(done, isTrue);
+    });
+
+    // Starts the app and returns the failure and how long it took. The handler
+    // is put back before returning, so that expectations can be reported.
+    Future<(TestFailure?, Duration, bool)> startOf(
+      WidgetTester tester,
+      Future<void> Function() start, {
+      bool settle = true,
+    }) async {
+      final before = FlutterError.onError;
+      final begin = tester.binding.clock.now();
+      TestFailure? failure;
+      try {
+        await contextFor(tester).startApp(start, settle: settle);
+      } on TestFailure catch (error) {
+        failure = error;
+      }
+      final elapsed = tester.binding.clock.now().difference(begin);
+      final restored = identical(FlutterError.onError, before);
+      FlutterError.onError = before;
+      return (failure, elapsed, restored);
+    }
+
+    final namesTheWayOut = isA<TestFailure>().having(
+      (failure) => failure.message,
+      'message',
+      allOf(contains('startApp'), contains('settle: false')),
+    );
+
+    testWidgets('fails after 60 seconds on an app that never settles', (
+      tester,
+    ) async {
+      final (failure, elapsed, restored) = await startOf(tester, () {
+        FlutterError.onError = (_) {};
+        return tester.pumpWidget(const _Animation(endless: true));
+      });
+
+      expect(failure, namesTheWayOut);
+      expect(elapsed.inSeconds, inInclusiveRange(60, 61));
+      expect(restored, isTrue);
+      expect(capture.events, isEmpty);
+    });
+
+    testWidgets('limits the wait after preparing capture too', (tester) async {
+      capture.onPrepare = () =>
+          tester.pumpWidget(const _Animation(endless: true));
+
+      final (failure, elapsed, restored) = await startOf(tester, () async {});
+
+      expect(failure, namesTheWayOut);
+      expect(elapsed.inSeconds, inInclusiveRange(60, 62));
+      expect(restored, isTrue);
+    });
+
+    testWidgets('draws frames for 2 seconds when asked not to settle', (
+      tester,
+    ) async {
+      final (failure, elapsed, restored) = await startOf(
+        tester,
+        () => tester.pumpWidget(const _Animation(endless: true)),
+        settle: false,
+      );
+
+      expect(failure, isNull);
+      expect(elapsed.inMilliseconds, inInclusiveRange(2000, 2400));
+      expect(restored, isTrue);
+      expect(capture.events, ['prepare']);
+    }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
+
+    testWidgets('restores a handler replaced during those 2 seconds', (
+      tester,
+    ) async {
+      var replaced = false;
+
+      final (_, _, restored) = await startOf(
+        tester,
+        () => tester.pumpWidget(
+          _Animation(
+            endless: false,
+            onDone: () {
+              replaced = true;
+              FlutterError.onError = (_) {};
+            },
+          ),
+        ),
+        settle: false,
+      );
+
+      expect(replaced, isTrue);
+      expect(restored, isTrue);
     });
 
     testWidgets('hides the debug banner', (tester) async {
