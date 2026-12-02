@@ -1,5 +1,5 @@
 ---
-status: req:approved
+status: req:stable
 ---
 
 # Starting the app and capturing
@@ -7,7 +7,7 @@ status: req:approved
 | Field | Value |
 |---|---|
 | **Module** | `CAPT` |
-| **Status** | `req:approved` |
+| **Status** | `req:stable` |
 | **REQ range** | REQ-CAPT-00010 → REQ-CAPT-00090 |
 | **Last updated** | 2026-12-02 |
 | **Addressed by** | [Plan 001](../03-planning/features/001-first-release.md), [Plan 002](../03-planning/features/002-apple-tv.md), [Plan 003](../03-planning/features/003-startapp-without-settling.md), [Plan 004](../03-planning/features/004-keep-system-bars-hidden.md), [Plan 005](../03-planning/features/005-run-information-and-order.md) |

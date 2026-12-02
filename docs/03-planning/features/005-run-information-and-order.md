@@ -1,5 +1,5 @@
 ---
-status: plan:active
+status: plan:complete
 feature: Run information for tests, and the order of screenshots
 ---
 
@@ -7,7 +7,7 @@ feature: Run information for tests, and the order of screenshots
 
 | | |
 |---|---|
-| **Status** | `plan:active` |
+| **Status** | `plan:complete` |
 | **Requirements** | [CAPT](../../01-requirements/001-capture.md): REQ-CAPT-00080, REQ-CAPT-00090 (new); [DRIV](../../01-requirements/002-driver.md): REQ-DRIV-00050 (changed), REQ-DRIV-00060 (new); [CONT](../../01-requirements/003-plugin-contract.md): REQ-CONT-00010, 00020, 00030 (changed), REQ-CONT-00040 (new) |
 | **GitHub Issue** | [DEF-020](https://github.com/anntech-dev/ann-store-screenshots/issues/20) |
 | **Last updated** | 2026-12-02 |
@@ -102,6 +102,13 @@ which has no such flavor. No gap in the code was found.
 | OQ10 | Issue 20 | Settled (developer): renamed `DEF-020: ...`, with the file and REQ IDs added to it |
 | OQ11 | Devices | Android phone emulator, iPhone simulator and Apple TV simulator, as in earlier plans |
 
+## STEP-11 results (2026-12-02)
+
+- [Pull request 21](https://github.com/anntech-dev/ann-store-screenshots/pull/21) was merged by an
+  administrator.
+- The [publish workflow](../../releasing.md) published 0.5.0 to
+  [pub.dev](https://pub.dev/packages/ann_store_screenshots) and tagged `v0.5.0` on commit `e461be5`.
+
 ## Approach
 
 - `AnnTestContext` gets the five values as constructor parameters whose defaults are
@@ -143,8 +150,8 @@ STEP-07  Gap check against the requirements and the issue's acceptance criteria 
 STEP-08  User guide review: run information, order, the manifest, the problems table, README ✅ Implemented
 STEP-09  Version 0.5.0, changelog, README and user guide install snippets ✅ Implemented
 STEP-10  make check ✅ Implemented
-⏸ GATE   Developer reviews the screenshots and the manifest
-STEP-11  Pull request; merging it publishes 0.5.0, so it is merged only when the developer asks for the release
+⏸ GATE   Developer reviews the screenshots and the manifest ✅ Approved (2026-12-02)
+STEP-11  Pull request; merging it publishes 0.5.0, so it is merged only when the developer asks for the release ✅ Implemented
 ```
 
 ## Breaking changes
