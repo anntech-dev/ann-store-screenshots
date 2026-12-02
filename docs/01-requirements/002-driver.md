@@ -1,5 +1,5 @@
 ---
-status: req:approved
+status: req:stable
 ---
 
 # Saving screenshots
@@ -7,7 +7,7 @@ status: req:approved
 | Field | Value |
 |---|---|
 | **Module** | `DRIV` |
-| **Status** | `req:approved` |
+| **Status** | `req:stable` |
 | **REQ range** | REQ-DRIV-00010 → REQ-DRIV-00060 |
 | **Last updated** | 2026-12-02 |
 | **Addressed by** | [Plan 001](../03-planning/features/001-first-release.md), [Plan 005](../03-planning/features/005-run-information-and-order.md) |

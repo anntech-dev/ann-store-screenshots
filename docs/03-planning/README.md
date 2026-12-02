@@ -22,5 +22,5 @@ and the relevant files in [`../01-requirements/`](../01-requirements/README.md).
 | [Planning: 002 — Apple TV screenshots](features/002-apple-tv.md) | `plan:complete` |
 | [Planning: 003 — Starting without settling](features/003-startapp-without-settling.md) | `plan:complete` |
 | [Planning: 004 — Keeping the system bars hidden](features/004-keep-system-bars-hidden.md) | `plan:complete` |
-| [Planning: 005 — Run information and the order of screenshots](features/005-run-information-and-order.md) | `plan:active` |
+| [Planning: 005 — Run information and the order of screenshots](features/005-run-information-and-order.md) | `plan:complete` |
 <!-- index:end -->

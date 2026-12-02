@@ -1,5 +1,5 @@
 ---
-status: req:approved
+status: req:stable
 ---
 
 # Agreement with the Fastlane plugin
@@ -7,7 +7,7 @@ status: req:approved
 | Field | Value |
 |---|---|
 | **Module** | `CONT` |
-| **Status** | `req:approved` |
+| **Status** | `req:stable` |
 | **REQ range** | REQ-CONT-00010 → REQ-CONT-00040 |
 | **Last updated** | 2026-12-02 |
 | **Addressed by** | [Plan 001](../03-planning/features/001-first-release.md), [Plan 005](../03-planning/features/005-run-information-and-order.md) |
