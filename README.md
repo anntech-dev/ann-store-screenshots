@@ -4,6 +4,7 @@ Integration test and store screenshot helpers for Flutter apps, on Android, iOS 
 
 - A test only opens screens and names its screenshots.
 - Screenshots are saved as 24-bit PNG files without transparency, at the captured size.
+- A test can tell which device and stores it runs for, and order its screenshots in `screenshots.json`.
 - The same test runs with or without saving screenshots.
 - It works with a plain `flutter drive`.
 
@@ -11,7 +12,7 @@ Integration test and store screenshot helpers for Flutter apps, on Android, iOS 
 
 ```yaml
 dev_dependencies:
-  ann_store_screenshots: ^0.4.1
+  ann_store_screenshots: ^0.5.0
   flutter_test:
     sdk: flutter
 ```
@@ -57,8 +58,8 @@ On Apple TV, run the same commands with
 not part of Apple TV screenshots.
 
 The [user guide](https://github.com/anntech-dev/ann-store-screenshots/blob/main/docs/04-userguide/overview.md)
-covers the folder setting, waiting for screens, endless animations, Android system bars, Apple TV and common
-problems.
+covers the folder setting, run information, the order of screenshots, waiting for screens, endless
+animations, Android system bars, Apple TV and common problems.
 The [example app](https://github.com/anntech-dev/ann-store-screenshots/tree/main/example) is a complete
 project.
 

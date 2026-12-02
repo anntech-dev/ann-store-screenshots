@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -193,5 +194,94 @@ void main() {
         expect(root.listSync(recursive: true).whereType<File>(), isEmpty);
       });
     }
+  });
+
+  group('REQ-DRIV-00060: manifest', () {
+    test('lists the saved screenshots in the order they were taken', () {
+      final entries = manifestEntries(
+        saved: ['report', 'home'],
+        recorded: [
+          {'name': 'home', 'order': 1},
+          {'name': 'report', 'order': 2},
+        ],
+      );
+
+      expect(entries, [
+        {'name': 'report', 'order': 2},
+        {'name': 'home', 'order': 1},
+      ]);
+    });
+
+    test('has no order for a screenshot the test did not record', () {
+      expect(manifestEntries(saved: ['home'], recorded: null), [
+        {'name': 'home', 'order': null},
+      ]);
+    });
+
+    test('leaves out a recorded screenshot that was not saved', () {
+      expect(
+        manifestEntries(
+          saved: ['home'],
+          recorded: [
+            {'name': 'home', 'order': 1},
+            {'name': 'list', 'order': 2},
+          ],
+        ),
+        [
+          {'name': 'home', 'order': 1},
+        ],
+      );
+    });
+
+    test('is an empty list when nothing was saved', () {
+      expect(manifestEntries(saved: [], recorded: null), isEmpty);
+    });
+
+    test('is written as screenshots.json in the folder', () async {
+      final file = await writeManifest([
+        {'name': 'home', 'order': 1},
+        {'name': 'list', 'order': null},
+      ], directory: output);
+
+      expect(file.path, '${output.path}/screenshots.json');
+      expect(jsonDecode(file.readAsStringSync()), [
+        {'name': 'home', 'order': 1},
+        {'name': 'list', 'order': null},
+      ]);
+    });
+
+    test('replaces the file of an earlier run', () async {
+      await writeManifest([
+        {'name': 'old', 'order': 1},
+      ], directory: output);
+      final file = await writeManifest([], directory: output);
+
+      expect(jsonDecode(file.readAsStringSync()), isEmpty);
+    });
+
+    test('prints the path of the file it writes', () async {
+      final lines = <String>[];
+      await writeManifest([], directory: output, log: lines.add);
+
+      expect(lines, ['Saved manifest ${output.path}/screenshots.json']);
+    });
+  });
+
+  group('REQ-CONT-00040: manifest', () {
+    test('keeps the same order twice and a mix with none, unsorted', () {
+      final recorded = [
+        {'name': 'c', 'order': 2},
+        {'name': 'a', 'order': 2},
+        {'name': 'b', 'order': null},
+        {'name': 'd', 'order': 1},
+      ];
+
+      expect(manifestEntries(saved: ['c', 'a', 'b', 'd'], recorded: recorded), [
+        {'name': 'c', 'order': 2},
+        {'name': 'a', 'order': 2},
+        {'name': 'b', 'order': null},
+        {'name': 'd', 'order': 1},
+      ]);
+    });
   });
 }

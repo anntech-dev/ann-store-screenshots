@@ -17,7 +17,7 @@ Add the package to the app's `pubspec.yaml`:
 
 ```yaml
 dev_dependencies:
-  ann_store_screenshots: ^0.4.1
+  ann_store_screenshots: ^0.5.0
   flutter_test:
     sdk: flutter
 ```
@@ -29,7 +29,7 @@ dev_dependencies:
   ann_store_screenshots:
     git:
       url: https://github.com/anntech-dev/ann-store-screenshots.git
-      ref: v0.4.1
+      ref: v0.5.0
   flutter_test:
     sdk: flutter
 ```
@@ -85,7 +85,7 @@ Start an emulator or a simulator, then find its ID with `flutter devices`.
 flutter drive --driver=test_driver/integration_test_driver.dart --target=integration_test/app_test.dart --dart-define=flavor=free -d DEVICE_ID
 ```
 
-The screenshots are saved in `screenshots/`. Set the `ANN_SCREENSHOT_DIR` environment variable to
+The screenshots are saved in `screenshots/`, with a list of them in `screenshots.json`. Set the `ANN_SCREENSHOT_DIR` environment variable to
 use another folder:
 
 ```bash
@@ -123,7 +123,15 @@ at the size of the screen: 1920×1080 or 3840×2160.
 |---|---|---|---|
 | `flavor` | `--dart-define` | selects the test function | the test fails |
 | `testcase_name` | `--dart-define` | describes the test in the output | the flavor name is used |
+| `test_platform` | `--dart-define` | `ann.platform`: `android` or `ios` | an empty string |
+| `test_device` | `--dart-define` | `ann.device`: the device the run is for | an empty string |
+| `test_stores` | `--dart-define` | `ann.stores`: store names separated by commas | an empty list |
+| `test_locale` | `--dart-define` | `ann.locale`: the language of the run | an empty string |
+| `phone_type` | `--dart-define` | `ann.phoneType`: the kind of device | an empty string |
 | `ANN_SCREENSHOT_DIR` | environment variable | folder for the screenshots | `screenshots/` |
+
+The last five are passed by a tool that runs the test for several devices, such as the Ann Flavor
+Fastlane plugin. A plain `flutter drive` does not need them.
 
 `flavor` is separate from Flutter's `--flavor` option, which selects the native build. An app with
 native flavors needs both:
@@ -197,6 +205,57 @@ A screenshot then leaves out the area of a navigation bar that the app shows.
 
 - A capture that does not complete within 30 seconds fails the test.
 
+### Run information
+
+A test can choose or arrange its screenshots for the run it is in. The context gives what the tool
+that runs the test passed:
+
+```dart
+if (ann.platform == 'android' && ann.stores.contains('google_play')) {
+  await ann.shot('04_store_only');
+}
+```
+
+`platform`, `device`, `locale` and `phoneType` are strings, and `stores` is a list. What was not
+passed is empty. The package does not check the values: Apple TV runs report `ios` when the tool says
+so.
+
+### The order of screenshots
+
+Give a screenshot an `order` to say where it belongs among the others:
+
+```dart
+await ann.shot('report', order: 2);
+```
+
+The file name stays `report.png`. The order is recorded in `screenshots.json`, which the driver
+writes in the folder after the run, and which lists the screenshots in the order the test took them:
+
+```json
+[
+  {
+    "name": "home",
+    "order": 1
+  },
+  {
+    "name": "report",
+    "order": 2
+  },
+  {
+    "name": "extra",
+    "order": null
+  }
+]
+```
+
+`order` is `null` for a screenshot taken without one. The package neither sorts the list nor checks
+the numbers: two screenshots may have the same number, and numbers may be mixed with none. How to
+arrange them is up to what reads the file. The first call with a name decides its order.
+
+The file is written also when the test fails, and lists the screenshots saved before the failure. It
+replaces the one from an earlier run, so give each run its own folder. A run with `flutter test`
+writes nothing.
+
 ### Waiting for a widget
 
 Use `pumpUntilFound` when a screen appears after loading. It fails after 10 seconds unless another
@@ -225,7 +284,9 @@ Apple TV simulator does as the app appears, and Android does when UI automation 
 - An embedded color profile is kept and colors are not converted. iOS captures use Display P3; Apple
   TV captures have no profile.
 - Files are written after the tests have finished. When a test fails, the screenshots taken before
-  the failure are still written, and the run fails.
+  the failure are still written, with `screenshots.json`, and the run fails.
+- After a failed run the integration test response file, `build/integration_response_data.json`, is
+  written too, as it is after a passing run.
 - The package deletes nothing. Empty the folder first if old screenshots must not remain.
 
 The package does not check store rules for sizes or counts, and does not arrange files for upload.
@@ -240,8 +301,10 @@ The package does not check store rules for sizes or counts, and does not arrange
 | `AnnTest` | the type of a test function: `Future<void> Function(AnnTestContext ann)` |
 | `AnnTestContext.tester` | the `WidgetTester` |
 | `AnnTestContext.flavor` | the flavor name |
+| `AnnTestContext.platform`, `device`, `locale`, `phoneType` | what the tool that runs the test passed, or empty |
+| `AnnTestContext.stores` | the stores that were passed, as a list, or empty |
 | `AnnTestContext.startApp(start, {fullScreen = true, settle = true})` | starts the app and prepares capture |
-| `AnnTestContext.shot(name, {settle = true})` | takes a screenshot |
+| `AnnTestContext.shot(name, {settle = true, order})` | takes a screenshot, and records its `order` |
 | `WidgetTester.pumpUntilFound(finder, {timeout})` | waits until the finder matches |
 
 `package:ann_store_screenshots/driver.dart`, for the driver:

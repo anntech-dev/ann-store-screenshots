@@ -9,6 +9,8 @@ void main() => annIntegrationTests({
   'paid': storeScreenshots,
   'busy': busyScreenshots,
   'bars': storeScreenshots,
+  'ordered': orderedScreenshots,
+  'info': runInformation,
 });
 
 Future<void> storeScreenshots(AnnTestContext ann) async {
@@ -30,4 +32,25 @@ Future<void> busyScreenshots(AnnTestContext ann) async {
   await ann.startApp(app.main, settle: false);
   await ann.tester.pumpUntilFound(find.byKey(const Key('busy')));
   await ann.shot('01_busy', settle: false);
+}
+
+/// Takes the pictures out of order, and one without an order.
+Future<void> orderedScreenshots(AnnTestContext ann) async {
+  await ann.startApp(app.main);
+  await ann.shot('home', order: 2);
+
+  await ann.tester.tap(find.byKey(const Key('open-list')));
+  await ann.tester.pumpUntilFound(find.text('Item 5'));
+  await ann.shot('list', order: 1);
+  await ann.shot('list_again');
+}
+
+/// Checks what the plugin passes, which the README gives as dart-defines.
+Future<void> runInformation(AnnTestContext ann) async {
+  expect(ann.platform, 'android');
+  expect(ann.device, 'phone');
+  expect(ann.stores, ['google_play', 'amazon']);
+  expect(ann.locale, 'en-US');
+  expect(ann.phoneType, 'phone');
+  expect(ann.flavor, 'info');
 }
