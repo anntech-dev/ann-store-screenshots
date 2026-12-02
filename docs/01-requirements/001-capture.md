@@ -1,5 +1,5 @@
 ---
-status: req:stable
+status: req:approved
 ---
 
 # Starting the app and capturing
@@ -7,11 +7,11 @@ status: req:stable
 | Field | Value |
 |---|---|
 | **Module** | `CAPT` |
-| **Status** | `req:stable` |
-| **REQ range** | REQ-CAPT-00010 → REQ-CAPT-00070 |
-| **Last updated** | 2026-11-29 |
-| **Addressed by** | [Plan 001](../03-planning/features/001-first-release.md), [Plan 002](../03-planning/features/002-apple-tv.md), [Plan 003](../03-planning/features/003-startapp-without-settling.md), [Plan 004](../03-planning/features/004-keep-system-bars-hidden.md) |
-| **GitHub issue** | [DEF-001](https://github.com/anntech-dev/ann-store-screenshots/issues/1), [DEF-006](https://github.com/anntech-dev/ann-store-screenshots/issues/6), [DEF-011](https://github.com/anntech-dev/ann-store-screenshots/issues/11), [DEF-012](https://github.com/anntech-dev/ann-store-screenshots/issues/12), [DEF-016](https://github.com/anntech-dev/ann-store-screenshots/issues/16) |
+| **Status** | `req:approved` |
+| **REQ range** | REQ-CAPT-00010 → REQ-CAPT-00090 |
+| **Last updated** | 2026-12-02 |
+| **Addressed by** | [Plan 001](../03-planning/features/001-first-release.md), [Plan 002](../03-planning/features/002-apple-tv.md), [Plan 003](../03-planning/features/003-startapp-without-settling.md), [Plan 004](../03-planning/features/004-keep-system-bars-hidden.md), [Plan 005](../03-planning/features/005-run-information-and-order.md) |
+| **GitHub issue** | [DEF-001](https://github.com/anntech-dev/ann-store-screenshots/issues/1), [DEF-006](https://github.com/anntech-dev/ann-store-screenshots/issues/6), [DEF-011](https://github.com/anntech-dev/ann-store-screenshots/issues/11), [DEF-012](https://github.com/anntech-dev/ann-store-screenshots/issues/12), [DEF-016](https://github.com/anntech-dev/ann-store-screenshots/issues/16), [DEF-020](https://github.com/anntech-dev/ann-store-screenshots/issues/20) |
 
 ## Why
 
@@ -82,3 +82,18 @@ the test has started, as an Apple simulator does while the app appears. For this
 semantics as on from before the test, on every platform, to the app too:
 `WidgetsBinding.instance.platformDispatcher.semanticsEnabled` is true. A semantics handle that the
 app or the test takes and does not dispose still fails the test.
+
+## REQ-CAPT-00080: Run information
+
+Besides `flavor`, the context gives what the plugin that runs the test says about the run, each as it
+was passed with a dart-define (REQ-CONT-00010): `platform`, `device`, `stores`, `locale` and
+`phoneType`. `stores` is a list: the define is split at commas. A value that was not passed is an
+empty string, and `stores` is then an empty list. The package does not check these values and does
+not use them itself.
+
+## REQ-CAPT-00090: Order of screenshots
+
+`shot` takes an optional whole number `order`. The package records it with the screenshot's name for
+the manifest (REQ-DRIV-00060). It changes nothing about when or how the screenshot is captured, or
+about its file name. `shot` without `order` behaves as before. As a name is captured once per test,
+the first call with a name also decides its `order`.

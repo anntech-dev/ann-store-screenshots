@@ -32,6 +32,7 @@ void annIntegrationTests(Map<String, AnnTest> tests) {
         tester: tester,
         flavor: flavor,
         capture: captureFor(Platform.operatingSystem, binding),
+        report: () => binding.reportData ??= <String, dynamic>{},
       ),
     );
   });

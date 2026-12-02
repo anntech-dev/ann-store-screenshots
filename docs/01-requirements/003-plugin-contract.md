@@ -1,5 +1,5 @@
 ---
-status: req:stable
+status: req:approved
 ---
 
 # Agreement with the Fastlane plugin
@@ -7,11 +7,11 @@ status: req:stable
 | Field | Value |
 |---|---|
 | **Module** | `CONT` |
-| **Status** | `req:stable` |
-| **REQ range** | REQ-CONT-00010 → REQ-CONT-00030 |
-| **Last updated** | 2026-11-28 |
-| **Addressed by** | [Plan 001](../03-planning/features/001-first-release.md) |
-| **GitHub issue** | [DEF-001](https://github.com/anntech-dev/ann-store-screenshots/issues/1) |
+| **Status** | `req:approved` |
+| **REQ range** | REQ-CONT-00010 → REQ-CONT-00040 |
+| **Last updated** | 2026-12-02 |
+| **Addressed by** | [Plan 001](../03-planning/features/001-first-release.md), [Plan 005](../03-planning/features/005-run-information-and-order.md) |
+| **GitHub issue** | [DEF-001](https://github.com/anntech-dev/ann-store-screenshots/issues/1), [DEF-020](https://github.com/anntech-dev/ann-store-screenshots/issues/20) |
 
 ## Why
 
@@ -27,14 +27,34 @@ The package must also work when nothing but `flutter drive` runs it.
 |---|---|---|---|
 | `flavor` | dart-define | test side | the test fails (REQ-CAPT-00010) |
 | `testcase_name` | dart-define | test side | the flavor name is used |
+| `test_platform` | dart-define (`android` or `ios`; Apple TV is `ios`) | test side | an empty string |
+| `test_device` | dart-define | test side | an empty string |
+| `test_stores` | dart-define | test side | an empty list |
+| `test_locale` | dart-define | test side | an empty string |
+| `phone_type` | dart-define | test side | an empty string |
 | `ANN_SCREENSHOT_DIR` | environment variable | driver | `screenshots/` |
 
 ## REQ-CONT-00020: Output
 
-One `<name>.png` per screenshot directly in the folder, as in REQ-DRIV-00030. A file with the same
-name is overwritten. The package deletes no files.
+One `<name>.png` per screenshot directly in the folder, as in REQ-DRIV-00030, and the manifest
+`screenshots.json` of REQ-CONT-00040. A file with the same name is overwritten. The package deletes
+no files.
 
 ## REQ-CONT-00030: Responsibility boundary
 
 The package knows nothing about stores, device classes, size rules or store folders. Choosing,
-ordering, checking and copying screenshots belong to the plugin.
+ordering, checking and copying screenshots belong to the plugin. The package only tells the test what
+the plugin passed (REQ-CAPT-00080) and records the order the test gave (REQ-CAPT-00090).
+
+## REQ-CONT-00040: Manifest
+
+`screenshots.json` is a JSON list with one object per screenshot, in the order the test took them:
+
+```json
+[{"name": "home", "order": 1}, {"name": "report", "order": 2}, {"name": "extra", "order": null}]
+```
+
+`name` is the name of the file `<name>.png`, without the extension, and that file is in the folder. `order` is the whole number the test gave to `shot`, or
+`null` when it gave none. A name appears once. The package neither sorts the list nor checks `order`:
+the same number may appear twice, and numbers may be mixed with `null`. How to arrange such a list is
+for the plugin (REQ-CONT-00030).

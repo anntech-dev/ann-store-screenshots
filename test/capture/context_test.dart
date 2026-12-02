@@ -94,8 +94,15 @@ void main() {
 
   tearDown(() => handlePlatformCalls(null));
 
-  AnnTestContext contextFor(WidgetTester tester) =>
-      AnnTestContext(tester: tester, flavor: 'free', capture: capture);
+  AnnTestContext contextFor(
+    WidgetTester tester, {
+    Map<String, dynamic> Function()? report,
+  }) => AnnTestContext(
+    tester: tester,
+    flavor: 'free',
+    capture: capture,
+    report: report,
+  );
 
   group('REQ-CAPT-00020: starting the app', () {
     testWidgets('runs the start function, then prepares capture', (
@@ -510,6 +517,80 @@ void main() {
           contains('slow_screen'),
         ),
       );
+    });
+  });
+
+  group('REQ-CAPT-00080: run information', () {
+    testWidgets('gives what the plugin passed', (tester) async {
+      final ann = AnnTestContext(
+        tester: tester,
+        flavor: 'free',
+        capture: capture,
+        platform: 'android',
+        device: 'phone',
+        stores: ['google_play', 'amazon'],
+        locale: 'en-US',
+        phoneType: 'tablet',
+      );
+
+      expect(ann.platform, 'android');
+      expect(ann.device, 'phone');
+      expect(ann.stores, ['google_play', 'amazon']);
+      expect(ann.locale, 'en-US');
+      expect(ann.phoneType, 'tablet');
+      expect(ann.flavor, 'free');
+    });
+
+    testWidgets('gives empty values for what was not passed', (tester) async {
+      final ann = contextFor(tester);
+
+      expect(ann.platform, isEmpty);
+      expect(ann.device, isEmpty);
+      expect(ann.stores, isEmpty);
+      expect(ann.locale, isEmpty);
+      expect(ann.phoneType, isEmpty);
+    });
+
+    test('splits the stores at commas', () {
+      expect(splitStores('google_play,amazon'), ['google_play', 'amazon']);
+      expect(splitStores(' google_play , ,amazon,'), ['google_play', 'amazon']);
+      expect(splitStores(''), isEmpty);
+    });
+  });
+
+  group('REQ-CAPT-00090: order of screenshots', () {
+    testWidgets('records the order with the name, null when not given', (
+      tester,
+    ) async {
+      final report = <String, dynamic>{};
+      final ann = contextFor(tester, report: () => report);
+
+      await ann.shot('home', order: 2);
+      await ann.shot('list');
+
+      expect(report['ann_screenshots'], [
+        {'name': 'home', 'order': 2},
+        {'name': 'list', 'order': null},
+      ]);
+    });
+
+    testWidgets('the first call with a name decides', (tester) async {
+      final report = <String, dynamic>{};
+      final ann = contextFor(tester, report: () => report);
+
+      await ann.shot('home', order: 1);
+      await ann.shot('home', order: 5);
+
+      expect(report['ann_screenshots'], [
+        {'name': 'home', 'order': 1},
+      ]);
+    });
+
+    testWidgets('captures as without an order', (tester) async {
+      await contextFor(tester).shot('home', order: 3);
+      await contextFor(tester).shot('list');
+
+      expect(capture.events, ['take home', 'take list']);
     });
   });
 }

@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.5.0
+
+- The context gives what the tool that runs the test passed as dart-defines: `ann.platform`,
+  `ann.device`, `ann.stores`, `ann.locale` and `ann.phoneType`, each empty when it was not passed.
+- `ann.shot(name, order: n)` records an order for a screenshot.
+- The driver writes `screenshots.json` in the screenshot folder, listing the screenshots in the order
+  the test took them, with their `order`.
+- **Behaviour change:** every run leaves a `screenshots.json` in the folder, and a failed run now also
+  writes `build/integration_response_data.json`, as a passing run does.
+
 ## 0.4.1
 
 - A test no longer fails at random with `A SemanticsHandle was active at the end of the test`. It

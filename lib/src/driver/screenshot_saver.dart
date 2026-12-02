@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -8,10 +9,13 @@ import 'package:integration_test/integration_test_driver_extended.dart';
 /// and saves each screenshot the test requests.
 ///
 /// Files go to the folder named by the `ANN_SCREENSHOT_DIR` environment
-/// variable, or to `screenshots/`.
+/// variable, or to `screenshots/`, with a manifest of them in `screenshots.json`.
 Future<void> annIntegrationDriver() async {
   final directory = screenshotDirectory(Platform.environment);
+  final saved = <String>[];
   await integrationDriver(
+    // The manifest is written with the response data, also after a failure.
+    writeResponseOnFailure: true,
     onScreenshot: (name, bytes, [args]) async {
       await saveScreenshot(
         name,
@@ -19,7 +23,17 @@ Future<void> annIntegrationDriver() async {
         directory: directory,
         log: stdout.writeln,
       );
+      saved.add(name);
       return true;
+    },
+    responseDataCallback: (data) async {
+      final entries = manifestEntries(
+        saved: saved,
+        // The key is also in the test side, which this library cannot import.
+        recorded: data?['ann_screenshots'],
+      );
+      await writeManifest(entries, directory: directory, log: stdout.writeln);
+      await writeResponseData(data);
     },
   );
 }
@@ -65,5 +79,47 @@ Future<File> saveScreenshot(
     );
   }
   log?.call('Saved screenshot ${file.path}');
+  return file;
+}
+
+/// The manifest entries: the [saved] names in the order they were taken, each
+/// with the order the test [recorded] for it, or null.
+List<Map<String, Object?>> manifestEntries({
+  required List<String> saved,
+  required Object? recorded,
+}) {
+  final orders = <String, int>{};
+  if (recorded is List) {
+    for (final entry in recorded) {
+      if (entry is Map && entry['name'] is String && entry['order'] is int) {
+        orders[entry['name'] as String] = entry['order'] as int;
+      }
+    }
+  }
+  return [
+    for (final name in saved) {'name': name, 'order': orders[name]},
+  ];
+}
+
+/// Writes [entries] as `screenshots.json` in [directory], replacing the file of
+/// an earlier run.
+Future<File> writeManifest(
+  List<Map<String, Object?>> entries, {
+  required Directory directory,
+  void Function(String line)? log,
+}) async {
+  final file = File('${directory.path}/screenshots.json');
+  try {
+    await directory.create(recursive: true);
+    await file.writeAsString(
+      '${const JsonEncoder.withIndent('  ').convert(entries)}\n',
+      flush: true,
+    );
+  } on FileSystemException catch (error) {
+    throw StateError(
+      'The manifest could not be written to ${file.path}: ${error.message}',
+    );
+  }
+  log?.call('Saved manifest ${file.path}');
   return file;
 }

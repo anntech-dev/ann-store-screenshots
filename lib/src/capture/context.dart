@@ -12,13 +12,27 @@ abstract interface class ScreenCapture {
   Future<void> take(String name);
 }
 
-/// What a test function gets: the tester, the flavor and the screenshot calls.
+/// The stores of the `test_stores` dart-define: its comma-separated parts.
+List<String> splitStores(String stores) => [
+  for (final store in stores.split(','))
+    if (store.trim().isNotEmpty) store.trim(),
+];
+
+/// What a test function gets: the tester, the flavor, what the plugin says
+/// about the run and the screenshot calls.
 class AnnTestContext {
   AnnTestContext({
     required this.tester,
     required this.flavor,
     required this.capture,
-  });
+    this.report,
+    this.platform = const String.fromEnvironment('test_platform'),
+    this.device = const String.fromEnvironment('test_device'),
+    this.locale = const String.fromEnvironment('test_locale'),
+    this.phoneType = const String.fromEnvironment('phone_type'),
+    List<String>? stores,
+  }) : stores =
+           stores ?? splitStores(const String.fromEnvironment('test_stores'));
 
   static final _validName = RegExp(r'^[A-Za-z0-9_-]+$');
   static const _systemBarRequests = {
@@ -38,7 +52,26 @@ class AnnTestContext {
   final String flavor;
   final ScreenCapture capture;
 
+  /// The data that the driver receives after the test.
+  final Map<String, dynamic> Function()? report;
+
+  /// The `test_platform` dart-define, or empty.
+  final String platform;
+
+  /// The `test_device` dart-define, or empty.
+  final String device;
+
+  /// The `test_locale` dart-define, or empty.
+  final String locale;
+
+  /// The `phone_type` dart-define, or empty.
+  final String phoneType;
+
+  /// The `test_stores` dart-define as a list, or empty.
+  final List<String> stores;
+
   final _taken = <String>{};
+  final _recorded = <Map<String, Object?>>[];
 
   /// Starts the app and makes it ready for [shot].
   ///
@@ -87,7 +120,10 @@ class AnnTestContext {
   ///
   /// The screen has 10 seconds to settle. Pass `settle: false` for a screen that
   /// never stops animating.
-  Future<void> shot(String name, {bool settle = true}) async {
+  ///
+  /// [order] is recorded with the name in the manifest the driver writes. It
+  /// changes nothing else.
+  Future<void> shot(String name, {bool settle = true, int? order}) async {
     if (!_validName.hasMatch(name)) {
       fail(
         '"$name" is not a screenshot name: use only letters, digits, _ and -',
@@ -109,6 +145,10 @@ class AnnTestContext {
             '${_captureLimit.inSeconds} seconds',
           ),
         );
+
+    _recorded.add({'name': name, 'order': order});
+    // The key is also in the driver, which cannot import this library.
+    report?.call()['ann_screenshots'] = List.of(_recorded);
   }
 
   /// Answers requests to change the system bars without passing them on, until

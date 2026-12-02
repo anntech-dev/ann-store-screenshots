@@ -1,5 +1,5 @@
 ---
-status: req:stable
+status: req:approved
 ---
 
 # Saving screenshots
@@ -7,11 +7,11 @@ status: req:stable
 | Field | Value |
 |---|---|
 | **Module** | `DRIV` |
-| **Status** | `req:stable` |
-| **REQ range** | REQ-DRIV-00010 → REQ-DRIV-00050 |
-| **Last updated** | 2026-11-28 |
-| **Addressed by** | [Plan 001](../03-planning/features/001-first-release.md) |
-| **GitHub issue** | [DEF-001](https://github.com/anntech-dev/ann-store-screenshots/issues/1) |
+| **Status** | `req:approved` |
+| **REQ range** | REQ-DRIV-00010 → REQ-DRIV-00060 |
+| **Last updated** | 2026-12-02 |
+| **Addressed by** | [Plan 001](../03-planning/features/001-first-release.md), [Plan 005](../03-planning/features/005-run-information-and-order.md) |
+| **GitHub issue** | [DEF-001](https://github.com/anntech-dev/ann-store-screenshots/issues/1), [DEF-020](https://github.com/anntech-dev/ann-store-screenshots/issues/20) |
 
 ## Why
 
@@ -40,4 +40,12 @@ A screenshot that cannot be decoded or written fails the run with a message nami
 
 ## REQ-DRIV-00050: Output
 
-The driver prints one line per saved file, with its path.
+The driver prints one line per saved file, with its path, the manifest included.
+
+## REQ-DRIV-00060: Manifest
+
+After the run the driver writes `screenshots.json` in the folder of REQ-DRIV-00020, as REQ-CONT-00040
+describes. It lists the screenshots the driver saved, in the order the test took them. It is written
+also when the test fails, and then lists the screenshots saved before the failure. A run that saved
+none writes an empty list. The file replaces one of the same name from an earlier run. A test run
+without the driver (REQ-CAPT-00040) writes nothing.
