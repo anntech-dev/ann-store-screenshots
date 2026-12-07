@@ -23,5 +23,5 @@ and the relevant files in [`../01-requirements/`](../01-requirements/README.md).
 | [Planning: 003 — Starting without settling](features/003-startapp-without-settling.md) | `plan:complete` |
 | [Planning: 004 — Keeping the system bars hidden](features/004-keep-system-bars-hidden.md) | `plan:complete` |
 | [Planning: 005 — Run information and the order of screenshots](features/005-run-information-and-order.md) | `plan:complete` |
-| [Planning: 006 — Private values](features/006-private-values.md) | `plan:active` |
+| [Planning: 006 — Private values](features/006-private-values.md) | `plan:complete` |
 <!-- index:end -->

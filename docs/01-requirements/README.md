@@ -18,7 +18,7 @@ Requirement IDs are `REQ-<CODE>-<5 digits>`, in steps of ten. Module codes are l
 <!-- index:start -->
 | Document | Status |
 |---|---|
-| [Starting the app and capturing](001-capture.md) | `req:approved` |
+| [Starting the app and capturing](001-capture.md) | `req:stable` |
 | [Saving screenshots](002-driver.md) | `req:stable` |
-| [Agreement with the Fastlane plugin](003-plugin-contract.md) | `req:approved` |
+| [Agreement with the Fastlane plugin](003-plugin-contract.md) | `req:stable` |
 <!-- index:end -->

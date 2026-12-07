@@ -1,5 +1,5 @@
 ---
-status: plan:active
+status: plan:complete
 feature: Private values of a test run on the context
 ---
 
@@ -7,7 +7,7 @@ feature: Private values of a test run on the context
 
 | | |
 |---|---|
-| **Status** | `plan:active` |
+| **Status** | `plan:complete` |
 | **Requirements** | [CAPT](../../01-requirements/001-capture.md): REQ-CAPT-00100 (new); [CONT](../../01-requirements/003-plugin-contract.md): REQ-CONT-00010 (changed) |
 | **GitHub Issue** | [DEF-023](https://github.com/anntech-dev/ann-store-screenshots/issues/23) |
 | **Last updated** | 2026-12-07 |
@@ -69,6 +69,13 @@ code was found.
 | OQ7 | Issue 23 | Add the requirement files and IDs to it |
 | OQ8 | Devices | Changed by the developer on 2026-12-07 to a lighter check: a host test for the characters, and one run on an iPhone simulator |
 
+## STEP-10 results (2026-12-07)
+
+- [Pull request 24](https://github.com/anntech-dev/ann-store-screenshots/pull/24) was merged by an
+  administrator.
+- The [publish workflow](../../releasing.md) published 0.6.0 to
+  [pub.dev](https://pub.dev/packages/ann_store_screenshots) and tagged `v0.6.0` on commit `756f28b`.
+
 ## Approach
 
 - The context gets `values`. A function decodes `const String.fromEnvironment('test_values')`; it
@@ -103,7 +110,7 @@ STEP-07  User guide review: private values and the warning, problems table, READ
 STEP-08  Version 0.6.0, changelog, README and user guide install snippets ✅ Implemented
 STEP-09  make check ✅ Implemented
 ⏸ GATE   Developer reviews the results ✅ Approved (2026-12-07)
-STEP-10  Pull request; merging it publishes 0.6.0, so it is merged only when the developer asks for the release
+STEP-10  Pull request; merging it publishes 0.6.0, so it is merged only when the developer asks for the release ✅ Implemented
 ```
 
 ## Breaking changes
