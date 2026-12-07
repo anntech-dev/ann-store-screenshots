@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:ann_store_screenshots/src/capture/context.dart';
 import 'package:flutter/services.dart';
@@ -592,5 +593,81 @@ void main() {
 
       expect(capture.events, ['take home', 'take list']);
     });
+  });
+
+  group('REQ-CAPT-00100: private values', () {
+    AnnTestContext contextWith(
+      WidgetTester tester,
+      Map<String, String> values, {
+      Map<String, dynamic> Function()? report,
+    }) => AnnTestContext(
+      tester: tester,
+      flavor: 'free',
+      capture: capture,
+      report: report,
+      values: values,
+    );
+
+    testWidgets('gives them to the test, unchangeable', (tester) async {
+      final ann = contextWith(tester, {'test_username': 'a'});
+
+      expect(ann.values, {'test_username': 'a'});
+      expect(() => ann.values['other'] = 'b', throwsUnsupportedError);
+    });
+
+    testWidgets('is empty when nothing was passed', (tester) async {
+      expect(contextFor(tester).values, isEmpty);
+    });
+
+    testWidgets('puts no value in the data for the driver', (tester) async {
+      final report = <String, dynamic>{};
+      final ann = contextWith(tester, {
+        'test_password': 'hunter2',
+      }, report: () => report);
+
+      await ann.shot('home');
+
+      expect(jsonEncode(report), isNot(contains('hunter2')));
+    });
+
+    test('decodes a JSON object of strings', () {
+      expect(decodeValues('{"test_username":"a","test_password":"b"}'), {
+        'test_username': 'a',
+        'test_password': 'b',
+      });
+      expect(decodeValues(''), isEmpty);
+      expect(decodeValues('{}'), isEmpty);
+    });
+
+    test('keeps every character of a value', () {
+      const values = {'name': 'a "b", {c} #d=e \'f\' \$g \\h пароль 密码\n '};
+
+      expect(decodeValues(jsonEncode(values)), values);
+    });
+
+    for (final define in [
+      '   ',
+      'hunter2',
+      '{"test_password":"hunter2"',
+      '["hunter2"]',
+      '"hunter2"',
+      '{"hunter2":1}',
+      '{"hunter2":null}',
+      '{"a":"b","c":{"d":"hunter2"}}',
+    ]) {
+      test('fails on $define without showing it', () {
+        expect(
+          () => decodeValues(define),
+          throwsA(
+            isA<TestFailure>().having(
+              (failure) => failure.message,
+              'message',
+              'test_values is not a JSON object of strings. '
+                  'Its content is not shown.',
+            ),
+          ),
+        );
+      });
+    }
   });
 }

@@ -29,6 +29,13 @@ The flavor `info` checks the run information that a plugin passes as dart-define
 flutter test integration_test/app_test.dart -d DEVICE_ID --dart-define=flavor=info --dart-define=test_platform=android --dart-define=test_device=phone --dart-define=test_stores=google_play,amazon --dart-define=test_locale=en-US --dart-define=phone_type=phone
 ```
 
+The flavor `values` checks the private values that a plugin passes in one dart-define. These are made
+up:
+
+```bash
+flutter drive --driver=test_driver/integration_test_driver.dart --target=integration_test/app_test.dart -d DEVICE_ID --dart-define=flavor=values --dart-define=test_values='{"test_username":"demo","test_password":"not-a-real-password"}'
+```
+
 Run the same test without saving anything:
 
 ```bash

@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.6.0
+
+- `ann.values` gives the private values passed in the `test_values` dart-define, a JSON object of
+  strings, and is empty without it. Use it for test accounts only: Flutter keeps dart-defines readably
+  in the app and the build files.
+- A `test_values` define that is not a JSON object of strings fails the test, without showing its
+  content.
+
 ## 0.5.0
 
 - The context gives what the tool that runs the test passed as dart-defines: `ann.platform`,

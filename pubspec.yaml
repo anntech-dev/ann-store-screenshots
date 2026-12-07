@@ -1,6 +1,6 @@
 name: ann_store_screenshots
 description: Integration test and store screenshot helpers for Flutter apps, for use with flutter drive.
-version: 0.5.0
+version: 0.6.0
 repository: https://github.com/anntech-dev/ann-store-screenshots
 issue_tracker: https://github.com/anntech-dev/ann-store-screenshots/issues
 

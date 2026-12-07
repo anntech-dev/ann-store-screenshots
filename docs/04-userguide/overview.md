@@ -17,7 +17,7 @@ Add the package to the app's `pubspec.yaml`:
 
 ```yaml
 dev_dependencies:
-  ann_store_screenshots: ^0.5.0
+  ann_store_screenshots: ^0.6.0
   flutter_test:
     sdk: flutter
 ```
@@ -29,7 +29,7 @@ dev_dependencies:
   ann_store_screenshots:
     git:
       url: https://github.com/anntech-dev/ann-store-screenshots.git
-      ref: v0.5.0
+      ref: v0.6.0
   flutter_test:
     sdk: flutter
 ```
@@ -128,9 +128,10 @@ at the size of the screen: 1920×1080 or 3840×2160.
 | `test_stores` | `--dart-define` | `ann.stores`: store names separated by commas | an empty list |
 | `test_locale` | `--dart-define` | `ann.locale`: the language of the run | an empty string |
 | `phone_type` | `--dart-define` | `ann.phoneType`: the kind of device | an empty string |
+| `test_values` | `--dart-define` | `ann.values`: private values, as a JSON object of strings | an empty map |
 | `ANN_SCREENSHOT_DIR` | environment variable | folder for the screenshots | `screenshots/` |
 
-The last five are passed by a tool that runs the test for several devices, such as the Ann Flavor
+The last six are passed by a tool that runs the test for several devices, such as the Ann Flavor
 Fastlane plugin. A plain `flutter drive` does not need them.
 
 `flavor` is separate from Flutter's `--flavor` option, which selects the native build. An app with
@@ -220,6 +221,37 @@ if (ann.platform == 'android' && ann.stores.contains('google_play')) {
 passed is empty. The package does not check the values: Apple TV runs report `ios` when the tool says
 so.
 
+### Private values
+
+A test of an app with a sign-in screen needs a username and a password that are not committed. Pass
+them in one dart-define, `test_values`, as a JSON object whose values are strings, and read them from
+`ann.values`:
+
+```dart
+await ann.tester.enterText(
+  find.byKey(const Key('username')),
+  ann.values['test_username'] ?? '',
+);
+```
+
+```bash
+flutter drive --driver=test_driver/integration_test_driver.dart --target=integration_test/app_test.dart --dart-define=flavor=free --dart-define=test_values='{"test_username":"demo","test_password":"not-a-real-password"}' -d DEVICE_ID
+```
+
+Without the define the map is empty. A define that is not a JSON object of strings fails the test,
+also a test that does not read `values`, and the message does not show its content.
+
+**These values are not protected. Use test accounts made for this, never a real one.**
+
+- Flutter compiles dart-defines into the app and keeps them, only base64-encoded, in its build files.
+  Anyone who has the app or the build folder can read them.
+- A value typed into a visible field is visible in a screenshot.
+- A test that prints a value, or fails an expectation on one, puts it in the output.
+- A command line with the values may stay in the shell history or in the log of a build server.
+
+The package itself puts no value in `screenshots.json`, in the response file, in a log line or in an
+error message.
+
 ### The order of screenshots
 
 Give a screenshot an `order` to say where it belongs among the others:
@@ -303,6 +335,7 @@ The package does not check store rules for sizes or counts, and does not arrange
 | `AnnTestContext.flavor` | the flavor name |
 | `AnnTestContext.platform`, `device`, `locale`, `phoneType` | what the tool that runs the test passed, or empty |
 | `AnnTestContext.stores` | the stores that were passed, as a list, or empty |
+| `AnnTestContext.values` | the private values that were passed, as a map, or empty |
 | `AnnTestContext.startApp(start, {fullScreen = true, settle = true})` | starts the app and prepares capture |
 | `AnnTestContext.shot(name, {settle = true, order})` | takes a screenshot, and records its `order` |
 | `WidgetTester.pumpUntilFound(finder, {timeout})` | waits until the finder matches |
@@ -327,6 +360,7 @@ driver on the computer.
 | `pumpAndSettle timed out` | The screen kept animating in the test's own `pumpAndSettle`; use `pumpUntilFound` |
 | `Screenshot "..." did not complete within 30 seconds` | The device did not return the capture; run again |
 | Android: a screenshot is smaller than the screen | `fullScreen: false` is set, or native code shows the system bars |
+| `test_values is not a JSON object of strings` | Pass an object such as `{"name":"text"}`, quoted for your shell; numbers and nested objects are not allowed |
 | `there is no rendered layer` | Apple TV: use a debug build, not profile or release |
 | `A SemanticsHandle was active at the end of the test` | The app or the test calls `ensureSemantics` and does not dispose the handle. Before 0.4.1 it also appeared at random on simulators |
 | A run prints nothing for a long time | This happened once on each platform and a repeat passed. In automated runs, set a time limit |

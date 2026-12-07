@@ -1,5 +1,5 @@
 ---
-status: req:stable
+status: req:approved
 ---
 
 # Agreement with the Fastlane plugin
@@ -7,11 +7,11 @@ status: req:stable
 | Field | Value |
 |---|---|
 | **Module** | `CONT` |
-| **Status** | `req:stable` |
+| **Status** | `req:approved` |
 | **REQ range** | REQ-CONT-00010 → REQ-CONT-00040 |
-| **Last updated** | 2026-12-02 |
-| **Addressed by** | [Plan 001](../03-planning/features/001-first-release.md), [Plan 005](../03-planning/features/005-run-information-and-order.md) |
-| **GitHub issue** | [DEF-001](https://github.com/anntech-dev/ann-store-screenshots/issues/1), [DEF-020](https://github.com/anntech-dev/ann-store-screenshots/issues/20) |
+| **Last updated** | 2026-12-07 |
+| **Addressed by** | [Plan 001](../03-planning/features/001-first-release.md), [Plan 005](../03-planning/features/005-run-information-and-order.md), [Plan 006](../03-planning/features/006-private-values.md) |
+| **GitHub issue** | [DEF-001](https://github.com/anntech-dev/ann-store-screenshots/issues/1), [DEF-020](https://github.com/anntech-dev/ann-store-screenshots/issues/20), [DEF-023](https://github.com/anntech-dev/ann-store-screenshots/issues/23) |
 
 ## Why
 
@@ -32,7 +32,11 @@ The package must also work when nothing but `flutter drive` runs it.
 | `test_stores` | dart-define | test side | an empty list |
 | `test_locale` | dart-define | test side | an empty string |
 | `phone_type` | dart-define | test side | an empty string |
+| `test_values` | dart-define (one JSON object whose values are strings) | test side | an empty map |
 | `ANN_SCREENSHOT_DIR` | environment variable | driver | `screenshots/` |
+
+`test_values` holds private values, such as a test account's password. The plugin does not pass it when
+it has none for the flavor.
 
 ## REQ-CONT-00020: Output
 

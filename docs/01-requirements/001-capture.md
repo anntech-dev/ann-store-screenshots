@@ -1,5 +1,5 @@
 ---
-status: req:stable
+status: req:approved
 ---
 
 # Starting the app and capturing
@@ -7,11 +7,11 @@ status: req:stable
 | Field | Value |
 |---|---|
 | **Module** | `CAPT` |
-| **Status** | `req:stable` |
-| **REQ range** | REQ-CAPT-00010 → REQ-CAPT-00090 |
-| **Last updated** | 2026-12-02 |
-| **Addressed by** | [Plan 001](../03-planning/features/001-first-release.md), [Plan 002](../03-planning/features/002-apple-tv.md), [Plan 003](../03-planning/features/003-startapp-without-settling.md), [Plan 004](../03-planning/features/004-keep-system-bars-hidden.md), [Plan 005](../03-planning/features/005-run-information-and-order.md) |
-| **GitHub issue** | [DEF-001](https://github.com/anntech-dev/ann-store-screenshots/issues/1), [DEF-006](https://github.com/anntech-dev/ann-store-screenshots/issues/6), [DEF-011](https://github.com/anntech-dev/ann-store-screenshots/issues/11), [DEF-012](https://github.com/anntech-dev/ann-store-screenshots/issues/12), [DEF-016](https://github.com/anntech-dev/ann-store-screenshots/issues/16), [DEF-020](https://github.com/anntech-dev/ann-store-screenshots/issues/20) |
+| **Status** | `req:approved` |
+| **REQ range** | REQ-CAPT-00010 → REQ-CAPT-00100 |
+| **Last updated** | 2026-12-07 |
+| **Addressed by** | [Plan 001](../03-planning/features/001-first-release.md), [Plan 002](../03-planning/features/002-apple-tv.md), [Plan 003](../03-planning/features/003-startapp-without-settling.md), [Plan 004](../03-planning/features/004-keep-system-bars-hidden.md), [Plan 005](../03-planning/features/005-run-information-and-order.md), [Plan 006](../03-planning/features/006-private-values.md) |
+| **GitHub issue** | [DEF-001](https://github.com/anntech-dev/ann-store-screenshots/issues/1), [DEF-006](https://github.com/anntech-dev/ann-store-screenshots/issues/6), [DEF-011](https://github.com/anntech-dev/ann-store-screenshots/issues/11), [DEF-012](https://github.com/anntech-dev/ann-store-screenshots/issues/12), [DEF-016](https://github.com/anntech-dev/ann-store-screenshots/issues/16), [DEF-020](https://github.com/anntech-dev/ann-store-screenshots/issues/20), [DEF-023](https://github.com/anntech-dev/ann-store-screenshots/issues/23) |
 
 ## Why
 
@@ -97,3 +97,13 @@ not use them itself.
 the manifest (REQ-DRIV-00060). It changes nothing about when or how the screenshot is captured, or
 about its file name. `shot` without `order` behaves as before. As a name is captured once per test,
 the first call with a name also decides its `order`.
+
+## REQ-CAPT-00100: Private values
+
+The context gives `values`, a map from names to strings, taken from the `test_values` dart-define
+(REQ-CONT-00010): one JSON object whose values are strings. Without the define, or with an empty one,
+the map is empty. Every value comes back character for character. A define that holds anything else
+fails the test, before the test function runs, with a message that shows none of its content.
+
+The package puts no value in `screenshots.json`, in the response data, in a log line or in an error
+message. This does not cover what Flutter's build, the app or the test itself writes or shows.

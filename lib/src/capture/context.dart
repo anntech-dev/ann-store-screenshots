@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
@@ -18,6 +19,24 @@ List<String> splitStores(String stores) => [
     if (store.trim().isNotEmpty) store.trim(),
 ];
 
+/// The values of the `test_values` dart-define: a JSON object of strings.
+Map<String, String> decodeValues(String define) {
+  if (define.isEmpty) return const {};
+  Object? decoded;
+  try {
+    decoded = jsonDecode(define);
+  } on FormatException {
+    // Its message quotes the text, which is private.
+  }
+  if (decoded is Map<String, dynamic> &&
+      decoded.values.every((value) => value is String)) {
+    return decoded.cast<String, String>();
+  }
+  fail(
+    'test_values is not a JSON object of strings. Its content is not shown.',
+  );
+}
+
 /// What a test function gets: the tester, the flavor, what the plugin says
 /// about the run and the screenshot calls.
 class AnnTestContext {
@@ -31,8 +50,12 @@ class AnnTestContext {
     this.locale = const String.fromEnvironment('test_locale'),
     this.phoneType = const String.fromEnvironment('phone_type'),
     List<String>? stores,
+    Map<String, String>? values,
   }) : stores =
-           stores ?? splitStores(const String.fromEnvironment('test_stores'));
+           stores ?? splitStores(const String.fromEnvironment('test_stores')),
+       values = Map.unmodifiable(
+         values ?? decodeValues(const String.fromEnvironment('test_values')),
+       );
 
   static final _validName = RegExp(r'^[A-Za-z0-9_-]+$');
   static const _systemBarRequests = {
@@ -69,6 +92,9 @@ class AnnTestContext {
 
   /// The `test_stores` dart-define as a list, or empty.
   final List<String> stores;
+
+  /// The private values of the `test_values` dart-define, or empty.
+  final Map<String, String> values;
 
   final _taken = <String>{};
   final _recorded = <Map<String, Object?>>[];
