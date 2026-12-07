@@ -11,6 +11,7 @@ void main() => annIntegrationTests({
   'bars': storeScreenshots,
   'ordered': orderedScreenshots,
   'info': runInformation,
+  'values': privateValues,
 });
 
 Future<void> storeScreenshots(AnnTestContext ann) async {
@@ -53,4 +54,15 @@ Future<void> runInformation(AnnTestContext ann) async {
   expect(ann.locale, 'en-US');
   expect(ann.phoneType, 'phone');
   expect(ann.flavor, 'info');
+}
+
+/// Checks the private values, which the README gives as a dart-define. They are
+/// made up: a real test would type them into its sign-in screen.
+Future<void> privateValues(AnnTestContext ann) async {
+  await ann.startApp(app.main);
+  expect(ann.values, {
+    'test_username': 'demo',
+    'test_password': 'not-a-real-password',
+  });
+  await ann.shot('01_home');
 }
